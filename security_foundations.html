@@ -6,7 +6,7 @@
 <meta name="description" content="Technical reference covering networking layers, common vulnerability classes, cryptographic primitives, post-quantum migration, and AI/LLM attack surfaces, with an honest assessment of a prior systems-profiling project.">
 <title>Security Foundations &mdash; Technical Reference</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#07111f;--panel:#0d1a2b;--panel-2:#111f32;--line:#24364d;
@@ -96,7 +96,7 @@ nav.toc span{color:var(--line);}
 <section id="project">
   <div class="sec-head"><span class="sec-num">01</span><h2>Prior project: what can and cannot be claimed</h2></div>
   <p>The applied research described in the <a href="./index.html">integrated plan</a> builds on an existing artefact: a performance-profiling study of a retrieval-augmented generation pipeline over medical reference material, completed as a final project for a graduate operating systems course. That project was a systems-performance exercise, not a security assessment. This section states precisely which of its elements are security-relevant and which claims would be unsupported.</p>
-  <p><b style="color:#fff">The security relevance does not lie in the medical domain.</b> It lies in the structure: an LLM service with input validation, resource telemetry, and a retrieval index. That structure is identical in financial, legal, or any other setting handling confidential material.</p>
+  <p><b style="color:#fff">The security relevance does not lie only in the medical domain.</b> It lies in a recurring architectural pattern: an LLM service with input validation, resource telemetry, and a retrieval index. Similar patterns can appear in financial, legal, and other settings handling confidential material, although their assets, threat models, and consequences differ.</p>
 
   <table class="claim-table">
     <tr><th>Element present in the project</th><th>Claimable</th><th>Accurate framing</th></tr>
@@ -169,7 +169,7 @@ nav.toc span{color:var(--line);}
 
   <div class="note stop"><b>What the project did not do &mdash; stated explicitly.</b> All queries used were benign and representative, selected to characterise a realistic workload. No worst-case inputs were constructed, no concurrency stress testing was performed, and no cost amplification ratio was measured. The supportable claim is that <b>the measurement foundation for such analysis was established</b>, not that denial-of-service analysis was conducted.</div>
 
-  <div class="note stop" style="margin-top:16px;"><b>Scope of testing.</b> All adversarial testing associated with this work is conducted exclusively on <b style="color:#fff">self-owned hardware running self-authored code</b>: a local ARM platform, local inference bound to the loopback interface, and public reference material with synthetic records. It involves no institutional or shared computing resources, no hosted third-party API as an adversarial target, no system owned by another party, and no real personal information.<br>
+  <div class="note stop" style="margin-top:16px;"><b>Scope of planned testing.</b> All planned adversarial testing associated with this work will be conducted exclusively on <b style="color:#fff">self-owned hardware in an author-controlled testbed built with self-developed and open-source components</b>: a local ARM platform, local inference bound to the loopback interface, and public reference material with synthetic records. It will involve no institutional or shared computing resources, no hosted third-party API as an adversarial target, no system owned by another party, and no real personal information.<br>
   <span style="color:var(--ink-dim)">Performance measurement and adversarial testing are distinct activities: the former characterises a normal workload as part of coursework, while only the latter requires an explicit ownership boundary. All forward-looking testing in this plan falls within a self-owned environment. See the integrated plan for the full test-execution safety methodology.</span></div>
   </div>
 </section>
@@ -233,7 +233,7 @@ nav.toc span{color:var(--line);}
 
 <section id="vuln">
   <div class="sec-head"><span class="sec-num">03</span><h2>Vulnerability classes</h2></div>
-  <p>Organised around the OWASP web application categories, with cross-sector examples. The threat model is consistent across domains: valuable data plus a reachable interface produces an attack surface.</p>
+  <p>Organised around the OWASP web application categories, with cross-sector examples. Some vulnerability classes recur wherever valuable data is exposed through a reachable interface, but the threat model, assets, consequences, regulatory obligations, and acceptance criteria remain domain-specific.</p>
 
   <div class="vuln-grid">
     <div class="v"><div class="h"><span class="id">A01</span><span class="n">Broken access control</span></div>

@@ -6,7 +6,7 @@
 <meta name="description" content="DNS resolution mechanics, attack surface, and defences, extended with a cross-sector worked example on card payment authorisation and enterprise LLM assistant risk.">
 <title>DNS &amp; Security &mdash; Technical Deep Dive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#07111f;--panel:#0d1a2b;--panel-2:#111f32;--line:#24364d;
@@ -277,7 +277,7 @@ nav.toc span{color:var(--line);}
     </div></div>
   </div>
 
-  <div class="note" style="margin-top:18px;"><b>The connection back to §01&ndash;§04.</b> Every arrow in this diagram other than the contactless link requires a name to be resolved to an address first. An adversary able to manipulate resolution at stage 2 or 3 can redirect the flow to infrastructure they control, and TLS will then faithfully protect the connection to the wrong destination. This is the same property described at the outset: DNS is where trust begins, which makes it the first thing worth examining in any architecture.</div>
+  <div class="note" style="margin-top:18px;"><b>The connection back to §01&ndash;§04.</b> Many internet-facing links in this flow depend on resolving a service name to an address. An adversary able to manipulate resolution at stage 2 or 3 may redirect the client toward infrastructure they control, but a correctly implemented TLS hostname and certificate-chain check should reject that connection unless certificate validation or endpoint trust is also compromised. DNS integrity and TLS authentication are therefore separate controls that must both be examined.</div>
 
   <div class="note warn" style="margin-top:14px;"><b>Cross-sector observation.</b> Comparing this flow against a clinical system reveals that the mechanisms are largely shared &mdash; identity, transport, trust infrastructure, third-party dependency &mdash; while the consequences are not. A payment failure is measured in transaction value and fraud loss; a clinical system failure is measured in care delay and patient harm. The assessment method transfers between sectors; the threat model, asset inventory, and acceptance thresholds must be re-derived.</div>
 </section>
@@ -379,7 +379,7 @@ nav.toc span{color:var(--line);}
 </section>
 
 <footer>
-  <p>Original material. Compiled August 2026; verify time-sensitive claims against primary sources before relying on them.</p>
+  <p>Independent learning material compiled August 2026; verify time-sensitive claims against primary sources before relying on them.</p>
   <p>Companion documents: <a href="./index.html">index.html</a> (integrated research plan) &middot; <a href="./security_foundations.html">security_foundations.html</a> (technical reference) &middot; <a href="./learning_map.html">learning_map.html</a> (certification roadmap)</p>
 </footer>
 
