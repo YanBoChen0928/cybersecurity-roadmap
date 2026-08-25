@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Certification roadmap and skill-development plan for a cybersecurity and AI security specialisation, oriented toward health informatics and data governance roles in British Columbia.">
+<title>Cybersecurity &times; AI/LLM Security &mdash; Certification Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07111f;--panel:#0d1a2b;--panel-2:#111f32;--line:#24364d;
+  --ink:#e8eef7;--ink-dim:#98a9bf;
+  --signal:#5eead4;--blue:#7dd3fc;--amber:#fbbf24;--danger:#fb7185;--violet:#c4b5fd;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(94,234,212,.08),transparent 60%),var(--bg);
+  color:var(--ink);font-family:var(--body);line-height:1.65;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(94,234,212,.3);}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 110px;}
+a{color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(94,234,212,.3);}
+a:hover{border-bottom-color:var(--signal);}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel-2);padding:2px 6px;border-radius:4px;color:var(--signal);}
+section{padding:54px 0;border-bottom:1px solid var(--line);}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;}
+.sec-num{font-family:var(--mono);color:var(--signal);font-size:14px;}
+h2{font-family:var(--disp);font-size:24px;margin:0;color:#fff;}
+h3{font-family:var(--disp);font-size:16px;color:#fff;margin:0 0 6px;}
+p{color:#c4cee0;margin:0 0 14px;}
+h4.subhead{font-family:var(--mono);color:var(--ink-dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px;}
+.note{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--signal);padding:14px 18px;border-radius:6px;font-size:14.5px;color:var(--ink-dim);}
+.note b{color:var(--ink);}
+.note.warn{border-left-color:var(--amber);}
+.note.stop{border-left-color:var(--danger);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.hero{padding:76px 0 40px;border-bottom:1px solid var(--line);}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;color:var(--signal);text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 12px var(--signal);}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.2vw,42px);line-height:1.15;margin:18px 0 10px;color:#fff;}
+.subtitle{color:var(--ink-dim);font-size:16px;max-width:640px;margin:0 0 22px;}
+.meta-row{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:6px;}
+.pill{font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);border:1px solid var(--line);padding:5px 11px;border-radius:999px;}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:26px;font-family:var(--mono);font-size:12.5px;}
+nav.toc a{color:var(--ink-dim);border:none;}
+nav.toc a:hover{color:var(--signal);}
+nav.toc span{color:var(--line);}
+.backlink{display:inline-block;margin-top:20px;font-family:var(--mono);font-size:12.5px;}
+</style>
+
+<header class="hero">
+  <div class="eyebrow">Companion Document &middot; Certification Roadmap</div>
+  <h1>Cybersecurity &times; AI/LLM Security<br><span style="font-size:.6em;color:var(--ink-dim);font-weight:500;">Certification and Skill Roadmap, 2026&ndash;2027</span></h1>
+  <p class="subtitle">A prioritised credential plan supporting a transition into security work with an AI/LLM specialisation, calibrated to the British Columbia market and to a background combining clinical medicine, health data analysis, and computer science.</p>
+  <div class="meta-row">
+    <span class="pill">Target: health data privacy &amp; security</span>
+    <span class="pill">Focus: prompt injection defence</span>
+    <span class="pill">Horizon: 12&ndash;18 months</span>
+  </div>
+  <nav class="toc">
+    <a href="#positioning">01 Positioning</a><span>/</span>
+    <a href="#phases">02 Phased Plan</a><span>/</span>
+    <a href="#certs">03 Certification Priority</a><span>/</span>
+    <a href="#llmsec">04 AI/LLM Security</a><span>/</span>
+    <a href="#tools">05 Tools &amp; Practice</a><span>/</span>
+    <a href="#market">06 BC Market</a><span>/</span>
+    <a href="#skip">07 What to Skip</a>
+  </nav>
+  <a class="backlink" href="./index.html">&larr; Back to the integrated research plan</a>
+</header>
+
+<section id="positioning">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Positioning</h2></div>
+  <p>The realistic entry point is not a pure security engineering role but a <b style="color:#fff">health data privacy and security analyst or business systems analyst position within a health authority</b>. This target uses the existing combination directly: SQL and data-lake work from a health authority analytics co-op, clinical familiarity with how protected health information moves through a system, and a computer science degree.</p>
+  <p>Roles in application security or AI/ML security engineering typically require two to five years of prior engineering or security experience. They are a two-to-four year objective rather than a first position. Governance, risk, and compliance work &mdash; particularly where health privacy legislation intersects with system design &mdash; is where the existing background is an advantage rather than a gap.</p>
+  <div class="note"><b>Technical grounding runs in parallel.</b> The certification track below is deliberately separated from the hands-on research documented in the <a href="./index.html">integrated research plan</a>. Credentials establish baseline credibility; the reproducible security assessment work establishes capability. Neither substitutes for the other, and the research is not gated on completing any certification.</div>
+</section>
+<style>
+.timeline{position:relative;padding-left:34px;margin-top:28px;}
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--signal),var(--line));}
+.phase{position:relative;margin-bottom:32px;}
+.phase:last-child{margin-bottom:0;}
+.phase::before{content:"";position:absolute;left:-34px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--panel);border:2px solid var(--signal);}
+.phase-tag{font-family:var(--mono);font-size:11.5px;color:var(--signal);letter-spacing:.06em;}
+.phase h3{margin-top:6px;font-size:18px;}
+.phase-meta{font-family:var(--mono);font-size:12px;color:var(--ink-dim);margin-bottom:10px;}
+.phase ul{margin:8px 0 0;padding-left:18px;color:#c4cee0;font-size:14.5px;}
+.phase li{margin-bottom:5px;}
+</style>
+
+<section id="phases">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Phased plan &middot; 12&ndash;18 months</h2></div>
+  <p>Four phases, sequenced so that each produces something verifiable before the next begins. Weekly hours assume concurrent graduate coursework and an active job search, and are stated conservatively rather than aspirationally.</p>
+  <div class="timeline">
+
+    <div class="phase">
+      <div class="phase-tag">PHASE 1 &middot; MONTHS 1&ndash;4 &middot; ~8 HRS/WEEK</div>
+      <h3>Foundations</h3>
+      <div class="phase-meta">Exit criterion: CompTIA Security+ passed</div>
+      <ul>
+        <li>CompTIA Security+ (SY0-701) &mdash; free study material via Professor Messer plus the official exam objectives document</li>
+        <li>ISC2 Certified in Cybersecurity (CC) if an exam voucher is still obtainable</li>
+        <li>Parallel free reading: OWASP Top 10 for LLM Applications (2025) and the NIST AI Risk Management Framework overview</li>
+      </ul>
+    </div>
+
+    <div class="phase">
+      <div class="phase-tag">PHASE 2 &middot; MONTHS 4&ndash;9 &middot; ~8&ndash;10 HRS/WEEK</div>
+      <h3>Health privacy differentiation</h3>
+      <div class="phase-meta">Exit criterion: IAPP CIPP/C passed; applications submitted</div>
+      <ul>
+        <li>IAPP CIPP/C &mdash; covers PIPEDA, BC PIPA and FIPPA, Ontario PHIPA, Quebec Law 25; self-study to control cost</li>
+        <li>Microsoft SC-900 then SC-200 &mdash; aligned to the Microsoft and Azure stack used across BC health authorities</li>
+        <li>Applications begin during this phase rather than after it; credential completion is not a prerequisite for applying</li>
+      </ul>
+    </div>
+
+    <div class="phase">
+      <div class="phase-tag">PHASE 3 &middot; MONTHS 9&ndash;14 &middot; ~8 HRS/WEEK</div>
+      <h3>AI and LLM security specialisation</h3>
+      <div class="phase-meta">Exit criterion: able to articulate prompt injection defences and their documented limits</div>
+      <ul>
+        <li>IAPP AIGP (AI Governance Professional) &mdash; no formal prerequisite; complements CIPP/C</li>
+        <li>MITRE ATLAS worked through hands-on using the ATLAS Navigator</li>
+        <li>NIST AI 100-2 adversarial machine learning taxonomy</li>
+        <li>Primary literature on prompt injection, including the lethal-trifecta threat model and design patterns for securing LLM agents</li>
+      </ul>
+    </div>
+
+    <div class="phase">
+      <div class="phase-tag">PHASE 4 &middot; MONTHS 12&ndash;18 &middot; ~4&ndash;6 HRS/WEEK &middot; OVERLAPPING</div>
+      <h3>Portfolio and applied research</h3>
+      <div class="phase-meta">Exit criterion: a public repository with reproducible results and a findings report</div>
+      <ul>
+        <li>Execution of the security assessment documented in the <a href="./index.html">integrated research plan</a> &mdash; prompt injection and resource exhaustion measured against a self-owned RAG testbed</li>
+        <li>Practice environments: Gandalf, HackAPrompt, and the PortSwigger Web Security Academy LLM attack labs</li>
+        <li>Community engagement through local security and health informatics meetups</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+<style>
+.cert-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;}
+.cert-table th{text-align:left;font-family:var(--mono);font-size:11px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;padding:0 10px 10px;border-bottom:1px solid var(--line);}
+.cert-table td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:#c4cee0;}
+.cert-table tr:last-child td{border-bottom:none;}
+.cert-name{color:#fff;font-weight:600;}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:5px;white-space:nowrap;}
+.tag.now{background:rgba(94,234,212,.12);color:var(--signal);border:1px solid rgba(94,234,212,.4);}
+.tag.later{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.4);}
+.tag.skip{background:rgba(251,113,133,.12);color:var(--danger);border:1px solid rgba(251,113,133,.4);}
+</style>
+
+<section id="certs">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Certification priority</h2></div>
+  <p>Three credentials carry most of the value for this profile; the remainder are either gated behind experience requirements or misaligned with the target role. Costs and status were verified in August 2026 and should be reconfirmed before purchase.</p>
+  <table class="cert-table">
+    <tr><th>Credential</th><th>Status</th><th>Rationale</th></tr>
+    <tr>
+      <td class="cert-name">CompTIA Security+ (SY0-701)</td>
+      <td><span class="tag now">NOW</span></td>
+      <td>Vendor-neutral baseline, widely requested in postings, no experience prerequisite. Approximately US$425&ndash;439.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">IAPP CIPP/C</td>
+      <td><span class="tag now">NOW</span></td>
+      <td>The differentiating credential for BC health data roles. Covers FIPPA, PIPA, PHIPA, and PIPEDA; the September 2025 body-of-knowledge revision added responsible AI governance content.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">IAPP AIGP</td>
+      <td><span class="tag now">NOW</span></td>
+      <td>AI governance, no formal prerequisite, roughly 30&ndash;60 hours of preparation. Pairs directly with CIPP/C to form a privacy-plus-AI niche.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">Microsoft SC-900 &rarr; SC-200</td>
+      <td><span class="tag now">NOW</span></td>
+      <td>Cloud security aligned to the Microsoft-heavy environment operated by BC health authorities.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">CompTIA CySA+</td>
+      <td><span class="tag later">LATER</span></td>
+      <td>Blue-team analytics; a reasonable follow-on that suits an analytical background, but not a priority ahead of the privacy credentials.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">ISC2 CISSP / CCSP</td>
+      <td><span class="tag later">LATER</span></td>
+      <td>Five years of relevant experience required. The exam can be taken earlier to hold Associate of ISC2 status, but this is a three-to-five year objective.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">ISACA AAISM / AAIA</td>
+      <td><span class="tag later">LATER</span></td>
+      <td>Require an active CISM or CISA respectively. Not currently attainable.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">ISC2 HCISPP</td>
+      <td><span class="tag skip">SKIP</span></td>
+      <td>Designated an inactive credential effective 1 December 2026.</td>
+    </tr>
+    <tr>
+      <td class="cert-name">OSCP / CompTIA PenTest+</td>
+      <td><span class="tag skip">SKIP</span></td>
+      <td>Offensive security track; misaligned with a governance and health data direction.</td>
+    </tr>
+  </table>
+</section>
+<style>
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;}
+@media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:19px;}
+.card h3{color:var(--signal);font-size:13.5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;}
+.owasp-list{list-style:none;margin:0;padding:0;font-size:13.5px;color:#c4cee0;}
+.owasp-list li{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:9px;}
+.owasp-list li:last-child{border-bottom:none;}
+.owasp-list .code{font-family:var(--mono);color:var(--ink-dim);flex-shrink:0;}
+.trifecta{margin-top:20px;background:linear-gradient(135deg,rgba(94,234,212,.08),rgba(251,191,36,.05));border:1px solid rgba(94,234,212,.35);border-radius:10px;padding:22px;}
+.trifecta h3{color:#fff;font-family:var(--disp);font-size:17px;margin-bottom:10px;}
+.trifecta-items{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;}
+.trifecta-item{font-family:var(--mono);font-size:12.5px;background:var(--panel-2);border:1px solid var(--line);padding:9px 13px;border-radius:6px;color:var(--ink);}
+</style>
+
+<section id="llmsec">
+  <div class="sec-head"><span class="sec-num">04</span><h2>AI and LLM security &mdash; core body of knowledge</h2></div>
+  <p>The technical material underpinning the research documented in the <a href="./index.html">integrated plan</a>. These references are freely available and form the study basis for Phase 3.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>OWASP Top 10 for LLM Applications (2025)</h3>
+      <ul class="owasp-list">
+        <li><span class="code">LLM01</span> Prompt Injection</li>
+        <li><span class="code">LLM02</span> Sensitive Information Disclosure</li>
+        <li><span class="code">LLM03</span> Supply Chain</li>
+        <li><span class="code">LLM04</span> Data and Model Poisoning</li>
+        <li><span class="code">LLM05</span> Improper Output Handling</li>
+        <li><span class="code">LLM06</span> Excessive Agency</li>
+        <li><span class="code">LLM07</span> System Prompt Leakage</li>
+        <li><span class="code">LLM08</span> Vector and Embedding Weaknesses</li>
+        <li><span class="code">LLM09</span> Misinformation</li>
+        <li><span class="code">LLM10</span> Unbounded Consumption</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Frameworks</h3>
+      <p style="font-size:13.5px;margin-bottom:12px;"><b style="color:#fff">MITRE ATLAS</b> &mdash; adversarial threat tactics and techniques for AI systems, modelled on ATT&amp;CK. Includes GenAI-specific entries such as RAG poisoning and AI supply chain compromise. Free tooling: ATLAS Navigator.</p>
+      <p style="font-size:13.5px;margin-bottom:12px;"><b style="color:#fff">NIST AI RMF 1.0</b> &mdash; Govern, Map, Measure, Manage. The Generative AI Profile (NIST AI 600-1) enumerates twelve GenAI-specific risk categories.</p>
+      <p style="font-size:13.5px;margin:0;"><b style="color:#fff">NIST AI 100-2</b> &mdash; adversarial machine learning taxonomy covering evasion, poisoning, and privacy attacks, including direct and indirect prompt injection and retrieval knowledge-base poisoning.</p>
+    </div>
+  </div>
+
+  <div class="trifecta">
+    <h3>Prompt injection: the practical threat model</h3>
+    <p style="margin-bottom:6px;">The most useful working heuristic is the &ldquo;lethal trifecta&rdquo;: an agent combining all three of the following is exploitable for data exfiltration.</p>
+    <div class="trifecta-items">
+      <div class="trifecta-item">1. Access to private data</div>
+      <div class="trifecta-item">2. Exposure to untrusted content</div>
+      <div class="trifecta-item">3. Ability to communicate externally</div>
+    </div>
+    <p style="margin-bottom:0;font-size:13.5px;">Prompt injection is <b style="color:var(--amber)">not solved</b>. Spotlighting, delimiters, instruction hierarchies, dual-LLM architectures, and guardrail models reduce success rates but do not eliminate the attack class, because natural language provides no clean separation between instruction and data. The most robust available strategy is architectural &mdash; avoiding the combination above &mdash; rather than relying on any single filter. This limitation is stated explicitly rather than elided; it is the reason the associated research measures mitigation effect rather than claiming elimination.</p>
+  </div>
+</section>
+<style>
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;}
+@media(max-width:760px){.res-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.res-grid{grid-template-columns:1fr;}}
+.res-item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;}
+.res-item .cat{font-family:var(--mono);font-size:10.5px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.res-item a,.res-item .nm{font-weight:600;font-size:14px;color:var(--signal);}
+.res-item .desc{font-size:12.5px;color:var(--ink-dim);margin-top:4px;}
+.market-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px;}
+@media(max-width:700px){.market-grid{grid-template-columns:1fr;}}
+.market-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center;}
+.market-card .num{font-family:var(--disp);font-size:23px;color:var(--signal);font-weight:700;}
+.market-card .lbl{font-size:12px;color:var(--ink-dim);margin-top:5px;}
+.skip-list{list-style:none;margin:18px 0 0;padding:0;}
+.skip-list li{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);}
+.skip-list li:last-child{border-bottom:none;}
+.skip-list .x{color:var(--danger);font-family:var(--mono);flex-shrink:0;}
+footer{padding:40px 0 0;color:var(--ink-dim);font-size:12.5px;}
+footer a{color:var(--ink-dim);}
+</style>
+
+<section id="tools">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Tooling and practice environments</h2></div>
+
+  <h4 class="subhead">Adversarial testing</h4>
+  <div class="res-grid">
+    <div class="res-item"><div class="cat">Scanner</div><a href="https://github.com/NVIDIA/garak" target="_blank" rel="noopener">NVIDIA garak</a><div class="desc">LLM vulnerability scanner with 100+ probes</div></div>
+    <div class="res-item"><div class="cat">Framework</div><a href="https://github.com/Azure/PyRIT" target="_blank" rel="noopener">Microsoft PyRIT</a><div class="desc">Multi-turn and multi-modal red-teaming</div></div>
+    <div class="res-item"><div class="cat">Evaluation</div><a href="https://www.promptfoo.dev" target="_blank" rel="noopener">promptfoo</a><div class="desc">Ships with OWASP LLM and MITRE ATLAS presets</div></div>
+  </div>
+
+  <h4 class="subhead">Guardrails</h4>
+  <div class="res-grid">
+    <div class="res-item"><div class="cat">Meta</div><a href="https://github.com/meta-llama/PurpleLlama" target="_blank" rel="noopener">Llama Guard / Prompt Guard</a><div class="desc">Open content and injection classifiers</div></div>
+    <div class="res-item"><div class="cat">NVIDIA</div><a href="https://github.com/NVIDIA/NeMo-Guardrails" target="_blank" rel="noopener">NeMo Guardrails</a><div class="desc">Dialogue-flow level policy enforcement</div></div>
+    <div class="res-item"><div class="cat">Protect AI</div><a href="https://github.com/protectai/llm-guard" target="_blank" rel="noopener">LLM Guard</a><div class="desc">Input and output filtering toolkit</div></div>
+  </div>
+
+  <h4 class="subhead">Practice</h4>
+  <div class="res-grid">
+    <div class="res-item"><div class="cat">Zero setup</div><a href="https://gandalf.lakera.ai" target="_blank" rel="noopener">Gandalf</a><div class="desc">Introductory prompt injection challenge</div></div>
+    <div class="res-item"><div class="cat">Competition</div><a href="https://www.hackaprompt.com" target="_blank" rel="noopener">HackAPrompt</a><div class="desc">Large-scale prompt injection challenge corpus</div></div>
+    <div class="res-item"><div class="cat">Labs</div><a href="https://portswigger.net/web-security/llm-attacks" target="_blank" rel="noopener">PortSwigger LLM Attacks</a><div class="desc">Free, with guided solutions</div></div>
+  </div>
+</section>
+
+<section id="market">
+  <div class="sec-head"><span class="sec-num">06</span><h2>British Columbia market context</h2></div>
+  <div class="market-grid">
+    <div class="market-card"><div class="num">CA$71&ndash;91k</div><div class="lbl">Information Security Analyst<br>25th&ndash;75th percentile, Vancouver</div></div>
+    <div class="market-card"><div class="num">GRC</div><div class="lbl">Most realistic entry point:<br>health authority privacy / security analyst</div></div>
+    <div class="market-card"><div class="num">2&ndash;5 yrs</div><div class="lbl">Typical prerequisite for<br>AppSec / AI security engineering</div></div>
+  </div>
+  <p style="margin-top:16px;">Fraser Health, PHSA, and Vancouver Coastal Health operate Microsoft-centred environments and recruit continuously for privacy, security, and governance roles under FIPPA and PIPA. Prior analytics experience inside one of these organisations, combined with clinical literacy around protected health information, is a genuine differentiator for that specific category of role.</p>
+  <div class="note warn"><b>Note on salary figures.</b> Ranges are drawn from aggregator sources with differing methodologies and modest sample sizes, and should be treated as indicative rather than authoritative. Roles requiring federal security clearance generally require Canadian citizenship or permanent residence and are not accessible on a study permit; provincial health authority and private-sector roles are not subject to this constraint.</div>
+</section>
+
+<section id="skip">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Deliberately excluded</h2></div>
+  <p>Recorded so that the boundary of the plan is explicit rather than implied.</p>
+  <ul class="skip-list">
+    <li><span class="x">&times;</span><div><b style="color:#fff">Offensive security certifications</b> &mdash; OSCP and PenTest+ target a different career track.</div></li>
+    <li><span class="x">&times;</span><div><b style="color:#fff">Experience-gated credentials at this stage</b> &mdash; CISSP, CCSP, AAISM, and AAIA all have prerequisites not currently met. Attempting them now would be premature.</div></li>
+    <li><span class="x">&times;</span><div><b style="color:#fff">HCISPP</b> &mdash; becomes an inactive credential on 1 December 2026.</div></li>
+    <li><span class="x">&times;</span><div><b style="color:#fff">Self-funded SANS courses</b> &mdash; high quality but priced for employer sponsorship rather than individual purchase.</div></li>
+    <li><span class="x">&times;</span><div><b style="color:#fff">Accumulating vendor AI-security badges</b> &mdash; a small number of free hands-on exercises is useful; collecting them is not.</div></li>
+  </ul>
+</section>
+
+<footer>
+  <p>Compiled August 2026. Examination prices, credential retirement dates, and regulatory timelines change; verify against the issuing body before relying on any figure here.</p>
+  <p>Companion documents: <a href="./index.html">index.html</a> (integrated research plan) &middot; <a href="./security_foundations.html">security_foundations.html</a> (technical reference) &middot; <a href="./dns_and_security.html">dns_and_security.html</a> (DNS deep dive)</p>
+</footer>
+
+</div>
+</body>
+</html>

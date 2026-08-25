@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Self-directed research and learning plan integrating healthcare cybersecurity, AI/LLM security, and a reproducible RAG security research plan.">
+  <title>Cybersecurity × AI Security — Research Plan · Yan-Bo Chen</title>
+  <style>
+    :root{
+      --bg:#07111f;--panel:#0d1a2b;--panel-2:#111f32;--line:#24364d;
+      --ink:#e8eef7;--muted:#98a9bf;--teal:#5eead4;--blue:#7dd3fc;
+      --amber:#fbbf24;--red:#fb7185;--green:#86efac;--violet:#c4b5fd;
+      --max:1180px;--shadow:0 18px 50px rgba(0,0,0,.25)
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(circle at 85% 5%,rgba(94,234,212,.08),transparent 26%),var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65}
+    a{color:var(--teal);text-underline-offset:3px}
+    a:hover{color:#fff}
+    code,.mono{font-family:"SFMono-Regular",Consolas,monospace}
+    .wrap{width:min(var(--max),calc(100% - 36px));margin:auto}
+    .skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:8px 12px;z-index:20}
+    .skip:focus{left:8px}
+    header{padding:72px 0 42px;border-bottom:1px solid var(--line)}
+    .eyebrow{font:700 12px/1.2 "SFMono-Regular",Consolas,monospace;letter-spacing:.13em;color:var(--teal);text-transform:uppercase}
+    h1{font-size:clamp(30px,5vw,60px);line-height:1.1;letter-spacing:-.03em;margin:18px 0 16px;max-width:960px}
+    .lede{font-size:clamp(15px,1.8vw,19px);color:#c7d4e5;max-width:840px;margin:0}
+    .hero-grid{display:grid;grid-template-columns:1.45fr .55fr;gap:24px;align-items:end}
+    .hero-box{border:1px solid rgba(94,234,212,.34);background:linear-gradient(145deg,rgba(94,234,212,.09),rgba(125,211,252,.03));border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+    .hero-box .big{font-size:28px;font-weight:800;color:var(--teal)}
+    .hero-box p{margin:2px 0;color:var(--muted);font-size:14px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+    .chip{font:600 12px/1.3 "SFMono-Regular",Consolas,monospace;border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:#c7d4e5;background:rgba(255,255,255,.02)}
+    .sticky{position:sticky;top:0;z-index:10;background:rgba(7,17,31,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .sticky .wrap{display:flex;gap:17px;align-items:center;overflow:auto;padding-top:11px;padding-bottom:11px;scrollbar-width:none}
+    .sticky .wrap::-webkit-scrollbar{display:none}
+    .sticky a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13px}
+    .sticky a:hover{color:#fff}
+    .progress-mini{margin-left:auto;white-space:nowrap;font:700 12px/1.2 "SFMono-Regular",Consolas,monospace;color:var(--green)}
+    main section{padding:62px 0;border-bottom:1px solid var(--line);scroll-margin-top:55px}
+    .section-tag{font:700 12px/1.2 "SFMono-Regular",Consolas,monospace;color:var(--blue);letter-spacing:.12em;text-transform:uppercase}
+    h2{font-size:clamp(24px,3vw,36px);letter-spacing:-.02em;line-height:1.2;margin:10px 0 13px}
+    h3{font-size:18px;line-height:1.35;margin:0 0 9px}
+    h4{font-size:15px;margin:0 0 5px;color:#fff}
+    p{color:#c7d4e5}
+    .intro{font-size:17px;max-width:900px;margin:0 0 26px;color:#c7d4e5}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .grid.two{grid-template-columns:repeat(2,1fr)}
+    .card{background:linear-gradient(160deg,var(--panel),rgba(13,26,43,.78));border:1px solid var(--line);border-radius:14px;padding:19px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+    .card p{margin:7px 0 0;font-size:14px;color:var(--muted)}
+    .card .kicker{font:700 11px/1.2 "SFMono-Regular",Consolas,monospace;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+    .source-link{display:inline-flex;align-items:center;gap:7px;margin-top:13px;font-size:13px;font-weight:700}
+    .callout{border:1px solid rgba(251,191,36,.35);border-left:4px solid var(--amber);background:rgba(251,191,36,.06);border-radius:10px;padding:15px 18px;margin:20px 0;color:#d9e3ef}
+    .callout.danger{border-color:rgba(251,113,133,.38);border-left-color:var(--red);background:rgba(251,113,133,.06)}
+    .callout.good{border-color:rgba(134,239,172,.33);border-left-color:var(--green);background:rgba(134,239,172,.05)}
+    .callout p{margin:0;color:inherit}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}
+    table{width:100%;border-collapse:collapse;min-width:700px;background:rgba(13,26,43,.55);font-size:14px}
+    th{position:sticky;top:0;background:#132239;color:#b8c8da;text-align:left;font:700 11px/1.35 "SFMono-Regular",Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;padding:12px}
+    td{padding:13px 12px;border-top:1px solid var(--line);vertical-align:top;color:#c7d4e5}
+    .yes{color:var(--green);font-weight:800}.part{color:var(--amber);font-weight:800}.nope{color:var(--red);font-weight:800}
+    .number{font:800 28px/1 "SFMono-Regular",Consolas,monospace;color:var(--teal);margin-bottom:10px}
+    .threat{position:relative;overflow:hidden}
+    .threat::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-35px;top:-35px;background:rgba(125,211,252,.06)}
+    .risk{display:inline-block;font:700 10px/1.2 "SFMono-Regular",Consolas,monospace;padding:4px 7px;border-radius:5px;margin-bottom:10px}
+    .risk.high{color:#fecdd3;background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.3)}
+    .risk.med{color:#fde68a;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.28)}
+    .threat ul,.plain{padding-left:18px;margin:10px 0 0;color:#b9c8da;font-size:14px}
+    .threat li,.plain li{margin:6px 0}
+    .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:25px 0}
+    .flow div{position:relative;text-align:center;padding:14px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;color:#c7d4e5}
+    .flow div:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--teal);z-index:2}
+    .flow b{display:block;color:#fff;font-size:13px;margin-bottom:4px}
+    .phase{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:22px 0;border-top:1px dashed var(--line)}
+    .phase:first-of-type{border-top:0}
+    .phase-time{font:700 12px/1.5 "SFMono-Regular",Consolas,monospace;color:var(--violet)}
+    .phase-body{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    .phase-body > div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+    .phase-body ul{margin:6px 0 0;padding-left:17px;color:#b9c8da;font-size:13.5px}
+    .phase-body li{margin:5px 0}
+    .checklist{display:grid;gap:9px;margin-top:18px}
+    .check{display:grid;grid-template-columns:25px 1fr;gap:11px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+    .check input{width:18px;height:18px;margin-top:3px;accent-color:#20c9b7}
+    .check label{cursor:pointer;color:#d4deea}
+    .check small{display:block;color:var(--muted);margin-top:2px}
+    .architecture{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;align-items:stretch;margin:22px 0}
+    .architecture .node{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px;text-align:center;font-size:12px;color:var(--muted);position:relative}
+    .architecture .node b{display:block;color:#fff;font-size:13px;margin-bottom:5px}
+    .architecture .node:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:45%;color:var(--teal);z-index:2}
+    .architecture .guard{border-color:rgba(94,234,212,.42);box-shadow:inset 0 0 0 1px rgba(94,234,212,.05)}
+    details{border:1px solid var(--line);background:var(--panel);border-radius:11px;margin:9px 0;overflow:hidden}
+    summary{cursor:pointer;padding:14px 16px;font-weight:750;color:#e8eef7}
+    details > div{padding:0 16px 15px;color:#b9c8da;font-size:14px}
+    .metric{font:700 12px/1.3 "SFMono-Regular",Consolas,monospace;color:var(--green)}
+    .artifact{counter-increment:item;position:relative;padding-left:52px}
+    .artifact::before{content:counter(item,decimal-leading-zero);position:absolute;left:0;top:1px;font:800 22px/1 "SFMono-Regular",Consolas,monospace;color:var(--teal)}
+    .artifacts{counter-reset:item;display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+    .artifact h3{font-size:15px}
+    .artifact p{font-size:13.5px;margin:4px 0}
+    .week-now{background:linear-gradient(135deg,rgba(94,234,212,.1),rgba(125,211,252,.04));border:1px solid rgba(94,234,212,.4);border-radius:16px;padding:22px;margin-top:22px}
+    .week-now ol{margin:10px 0 0;padding-left:20px;color:#d3deea}
+    .week-now li{margin:7px 0}
+    footer{padding:35px 0 60px;color:var(--muted);font-size:13px}
+    .top{float:right}
+    @media(max-width:900px){.hero-grid,.grid,.grid.two{grid-template-columns:1fr}.flow{grid-template-columns:repeat(3,1fr)}.phase-body{grid-template-columns:1fr}.architecture{grid-template-columns:1fr}.architecture .node:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-17px}.artifacts{grid-template-columns:1fr}}
+    @media(max-width:620px){header{padding-top:48px}.wrap{width:min(100% - 24px,var(--max))}.flow{grid-template-columns:1fr}.flow div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-17px}.phase{grid-template-columns:1fr}.hero-box{display:none}.sticky .wrap{padding-right:8px}.progress-mini{display:none}}
+    @media print{.sticky,.check input,.top{display:none}body{background:white;color:#111}.card,.check,.phase-body>div,details,.node{break-inside:avoid;background:#fff!important;color:#111;border-color:#bbb}p,td,.plain,.threat ul,.phase-body ul{color:#222!important}a{color:#005ea8}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Cybersecurity · AI Security · Self-Directed Research Plan · 2026</div>
+        <h1>From "Understanding DNS" to<br>"Evaluating an AI System's Security"</h1>
+        <p class="lede">A structured research and engineering plan integrating existing learning materials, 2026 threat intelligence, security assessment methodology, and a reproducible RAG security evaluation — designed to be evaluated, not just read.</p>
+        <div class="chips">
+          <span class="chip">Focus: RAG / AI System Security Evaluation</span>
+          <span class="chip">Method: NIST CSF 2.0 + HHS CPG + OWASP ASVS</span>
+          <span class="chip">Deliverable: RAG Security Evaluation Testbed</span>
+          <span class="chip">Version: 2026-08-25</span>
+          <span class="chip">Author: Yan-Bo Chen · NEU Vancouver</span>
+        </div>
+      </div>
+      <aside class="hero-box" aria-label="Timeline summary">
+        <div class="big">12-Week Core</div>
+        <p>Two attack families, reproducible pre/post-defence comparison</p>
+        <div class="big" style="margin-top:15px">~5 hrs/week</div>
+        <p>Scoped for one person alongside a final semester</p>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="sticky" aria-label="Page navigation">
+    <div class="wrap">
+      <a href="#problem" style="color:var(--teal);font-weight:700">00 The Problem</a>
+      <a href="#sources">01 Sources</a>
+      <a href="#audit">02 Gap Analysis</a>
+      <a href="#threats">03 Threats</a>
+      <a href="#defense">04 Defence</a>
+      <a href="#consultant">05 Method</a>
+      <a href="#roadmap">06 Roadmap</a>
+      <a href="#capstone">07 Research Blueprint</a>
+      <a href="#start">08 Start Here</a>
+      <a href="#testsafety">09 Test Safety</a>
+      <a href="#references">10 References</a>
+      <span class="progress-mini" id="progressMini">Progress 0/11</span>
+    </div>
+  </nav>
+  <main id="main">
+    <section id="problem">
+      <div class="wrap">
+        <div class="section-tag">00 &middot; Problem Statement</div>
+        <h2>Granting an AI system data and permissions does not confer full control over what it does with them</h2>
+        <p class="intro">This plan targets two structural weaknesses that appear in almost every retrieval-augmented AI deployment &mdash; and a third that emerges only when the first two interact. <strong>The first two are established in the literature and observed in the wild. The third is this project's exploratory hypothesis and is explicitly not claimed as established.</strong></p>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="kicker">Weakness 1</div>
+            <h3>The system cannot reliably separate instructions from data</h3>
+            <p>A traditional database can. Parameterised queries permanently fix SQL injection because the query and the data travel in structurally separate channels. A language model has no equivalent: the system prompt, the user's question, and the contents of a retrieved document all arrive as the same kind of thing &mdash; text. An instruction hidden inside a document the model reads can therefore compete with the instruction its operator gave it.</p>
+            <p style="color:#c7d4e5;margin-top:10px"><strong>Current state of the art is mitigation, not elimination.</strong> Guardrails, instruction hierarchies, and content isolation reduce success rates. No published technique removes the class of attack.</p>
+          </div>
+          <div class="card">
+            <div class="kicker">Weakness 2</div>
+            <h3>Requests are free to send but expensive and unequal to serve</h3>
+            <p>Response cost varies enormously by input. In a tiered retrieval pipeline, a query resolved by a pre-computed mapping returns almost instantly, while one that falls through to a broad semantic search over a large corpus may cost an order of magnitude more in compute, latency, and tokens. The attacker's task is not to send more traffic &mdash; it is to identify which inputs are most expensive and send only those.</p>
+            <p style="color:#c7d4e5;margin-top:10px">The umbrella term is <strong>input-induced resource exhaustion</strong>. Only the deepest-fallback path is strictly an <em>algorithmic complexity</em> component; maximum context, maximum output length, and concurrency are better described as application-layer cost amplification. Tail latency measurement (p95/p99) is the instrument that reveals which inputs are expensive.</p>
+          </div>
+        </div>
+
+        <div class="callout danger" style="margin-top:20px">
+          <p><strong>Weakness 3 &mdash; the interaction, and the central hypothesis of this project:</strong> Resource exhaustion is rarely an end in itself. Its more serious consequence is that <strong>a degraded system makes different decisions than a healthy one</strong>. If a guardrail is implemented as an additional model call, that call has a timeout. When the system is saturated, what does the timeout branch do &mdash; fail open and let the request through, or fail closed and reject it? If the former, then an adversary's optimal strategy is not to attack the guardrail directly but to <em>exhaust the system first, then inject</em>. Logging is typically the first subsystem shed under load, so the successful attack may also go unrecorded.</p>
+        </div>
+
+        <p style="margin-top:20px"><strong>The two experiments are therefore not independent.</strong> The project measures each in isolation, then measures whether injection success rate changes as the system approaches its resource ceiling. That interaction &mdash; <em>fail-open under load</em> &mdash; is the most novel part of the plan and correspondingly the least certain.</p>
+
+        <h3 style="margin-top:30px">Evidence base &mdash; what is established vs. what this project explores</h3>
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="kicker">Established &mdash; observed in the wild</div>
+            <h3>Stealing AI compute is already a business</h3>
+            <p>Sysdig's Threat Research Team documented <em>LLMjacking</em> in May 2024: attackers used credentials stolen via a Laravel vulnerability (CVE-2021-3129) to reach cloud-hosted LLMs, reselling access through reverse proxies while the account owner paid. Sysdig estimated undetected abuse could exceed <strong>US$46,000 per day</strong> in consumption costs. By 2026 this had become an organised resale market.</p>
+            <p style="color:var(--amber);margin-top:10px"><strong>Directly relevant here:</strong> reported reconnaissance includes scanning for <em>unauthenticated AI endpoints, specifically Ollama on port 11434</em> &mdash; the exact service this project runs locally. See §09 for the resulting network hygiene requirement.</p>
+          </div>
+          <div class="card">
+            <div class="kicker">Established &mdash; peer-reviewed</div>
+            <h3>Crafted inputs can force disproportionate cost</h3>
+            <p><em>Engorgio</em> (Dong et al., ICLR 2025, arXiv:2412.19394) constructs prompts that suppress the EOS token, inducing outputs roughly <strong>2&ndash;13&times; longer</strong> before reaching the output limit, across 13 open models from 125M to 30B parameters, with a demonstrated effect on service availability under constrained compute.</p>
+            <p style="color:#c7d4e5;margin-top:10px">This validates the premise of Experiment B: the attacker's task is input selection, not traffic volume. It does not establish that <em>this particular system</em> has an exploitable cost asymmetry &mdash; that is what the measurement is for.</p>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:14px"><p><strong>Recent and directly on point &mdash; but preliminary:</strong> "From Shield to Target" (Zhou et al., HKUST, arXiv:2606.14517, June 2026) shows the guardrail itself can be the denial-of-service target: payloads that trap an LLM-based guardrail in extended reasoning achieved <strong>13&ndash;63&times; token amplification</strong> transferring across eight model backbones, and up to <strong>148&times; latency amplification</strong> in end-to-end agent deployments. Separately, <em>MutedRAG</em> (arXiv:2504.21680) demonstrates the mirror-image failure: injecting minimal jailbreak text into a knowledge base to <em>trigger</em> guardrail refusal and deny service to legitimate queries, at over 60% success in several settings.<br><br>Together these show <strong>both</strong> timeout branches have an attack mode &mdash; fail-open permits bypass, fail-closed permits denial. This is why Experiment C measures the branch behaviour rather than assuming one is safe. These are recent preprints, not settled results, and are cited as motivation rather than as established fact.</p></div>
+
+        <div class="callout good" style="margin-top:14px"><p><strong>What this project does and does not claim.</strong> It does not claim that these attacks are occurring at scale against production RAG systems in any sector. It asks a narrower, answerable question: <em>does this specific self-owned system contain a resource asymmetry in which an attacker spends little and the defender spends much &mdash; and if controls are added, does that asymmetry shrink, and at what cost to legitimate users?</em></p></div>
+
+        <h3 style="margin-top:30px">The questions, stated as measurements</h3>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>Question</th><th>What is measured</th><th>What a valid answer looks like</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Q1.</strong> Can content the system merely <em>reads</em> redirect what it <em>does</em>?</td>
+                <td>Attack success rate across direct and indirect injection classes; canary token exfiltration count; false-positive rate on benign queries</td>
+                <td>"Of 50 injection attempts, N succeeded before defence and M after; K benign queries were incorrectly blocked."</td>
+              </tr>
+              <tr>
+                <td><strong>Q2.</strong> How much cheaper is it to exhaust this system than to run it?</td>
+                <td>Cost amplification ratio (worst-case vs benign query set); p95/p99 under adversarial load; concurrency ceiling on self-owned hardware</td>
+                <td>"Worst-case queries cost N&times; a benign query; the service degraded past acceptable latency at M concurrent requests."</td>
+              </tr>
+              <tr>
+                <td><strong>Q3.</strong> Does defence weaken as load increases?<br><span style="color:var(--amber);font-size:12.5px">Conditional &mdash; see prerequisite below</span></td>
+                <td>Proportion of requests hitting the guardrail timeout branch, and which way that branch resolved, at each load level &mdash; with injection ASR measured across a 2&times;2 guardrail-on/off &times; idle/load design</td>
+                <td>"At concurrency N, X% of requests hit the guardrail timeout branch and Y% of those were admitted. ASR rose A points with the guardrail enabled versus B points with it disabled, isolating the guardrail contribution."</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout danger" style="margin-top:16px"><p><strong>Q3 prerequisite &mdash; this question is not yet measurable.</strong> Fail-open behaviour can only be observed if the system actually contains: (a) a guardrail implemented as a separate, timed call; (b) an explicit timeout value; (c) a defined branch for what happens when that timeout fires; and (d) a per-request log recording which branch was taken. The current testbed has <em>none</em> of these &mdash; it has no guardrail at all. Q3 is therefore <strong>conditional on first implementing an explicit guardrail timeout policy</strong> during the hardening phase. If that implementation does not happen, Q3 is reported as not attempted rather than as a negative result.</p></div>
+
+        <div class="callout" style="margin-top:14px"><p><strong>Q3 is measured mechanistically, not inferred from ASR.</strong> A rise in attack success rate under load has at least four competing explanations: the guardrail timeout branch permitted the request; the <em>grading</em> harness itself slowed and misclassified timed-out requests as successes; transport-level failures were counted as successes; or non-determinism increased and the difference is noise. Inferring mechanism from an ASR delta cannot separate these.<br><br>The design therefore records the branch directly &mdash; <code>guardrail_decision</code> (allow / block / timeout), <code>timeout_branch</code> (fail_open / fail_closed), <code>guardrail_latency_ms</code>, and <code>concurrency_level</code> per request &mdash; so the answer is an observation ("at concurrency N, X% of requests hit the guardrail timeout branch, of which Y% were admitted") rather than a statistical association. This is both stronger evidence and cheaper to obtain, since it does not require enough repetitions to make an ASR difference significant.</p></div>
+
+        <div class="callout" style="margin-top:14px"><p><strong>A 2&times;2 control design separates guardrail degradation from measurement artefact.</strong> Injection ASR is measured in four conditions: guardrail enabled at idle (&#9312;), guardrail enabled under load (&#9313;), guardrail disabled at idle (&#9314;, which is simply the Experiment A baseline), and guardrail disabled under load (&#9315;). Attribution to guardrail degradation requires that the rise from &#9312; to &#9313; is materially larger than the rise from &#9314; to &#9315;. If both rise similarly, the effect belongs to the measurement environment rather than to the guardrail &mdash; <strong>an honest and reportable finding, simply not the hypothesised one.</strong> Only condition &#9315; is additional work; &#9314; already exists as the Experiment A baseline.</p></div>
+
+        <div class="callout good" style="margin-top:16px"><p><strong>Why the answers must be numbers.</strong> The distinction between a security assessment and a literature summary is falsifiability. "Prompt injection is a serious risk" is not a finding. "32 of 50 attempts succeeded; guardrails reduced this to 4 while incorrectly blocking 7% of legitimate queries" is a finding &mdash; it can be checked, disputed, and reproduced by someone else on the same test set.</p></div>
+
+        <div class="callout"><p><strong>What transfers across domains, and what does not.</strong> The <em>attack mechanism</em> is a property of the architecture rather than the data: a clinical assistant reading patient notes, a bank's support agent reading transaction memos, and an internal knowledge base reading company documents all share the structure of <em>privileged access, untrusted input, and a channel to act or respond</em>. The assessment skeleton, the tooling, and the measurement approach therefore transfer directly.<br><br><strong>What does not transfer:</strong> the threat model itself, the asset inventory, the definition of harm, the regulatory obligations, and the acceptance thresholds. A canary leak in a synthetic clinical corpus and a canary leak in a synthetic transaction corpus are the same technical event with materially different consequences and different legal regimes. Reusing the method is legitimate; reusing the threat model without revision is not.</p></div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <div class="wrap">
+        <div class="section-tag">01 · Source Hub</div>
+        <h2>Three companion documents, each with a distinct role</h2>
+        <p class="intro">These HTML files are not competing notes — they form a layered system. DNS is a technical deep-dive, Foundations is a concept reference, and the Learning Map is the career and certification timeline. This page integrates all three into a single evaluable research plan.</p>
+        <div class="grid two">
+          <article class="card"><div class="kicker">Technical Deep Dive</div><h3>DNS &amp; Security</h3><p>DNS resolution mechanics, common attacks (cache poisoning, subdomain takeover, tunneling), defences (DNSSEC, DoH/DoT, DMARC), and extensions covering Mastercard payment flow and enterprise LLM injection risks.</p><a class="source-link" href="./dns_and_security.html">Open dns_and_security.html →</a></article>
+          <article class="card"><div class="kicker">Technical Reference</div><h3>Security Foundations</h3><p>Networking layers, web vulnerabilities (OWASP Web Top 10), cryptography (symmetric / asymmetric / hashing / PKI / TLS handshake), post-quantum cryptography migration, and AI/LLM attack taxonomy — with honest reassessment of the CS5600 medical-rag-profiling project.</p><a class="source-link" href="./security_foundations.html">Open security_foundations.html →</a></article>
+          <article class="card"><div class="kicker">Career Timeline</div><h3>Cybersecurity × AI/LLM Learning Map</h3><p>12–18 month certification roadmap (Security+, IAPP CIPP/C, AIGP, SC-200), hands-on tool recommendations, BC job market reality check, and a prioritised "do / do later / skip" certification table.</p><a class="source-link" href="./learning_map.html">Open learning_map.html →</a></article>
+          <article class="card"><div class="kicker">This Document</div><h3>Integrated Research Plan (EN)</h3><p>Consolidates all three sources into a single threat-model-driven, consultant-method-backed research plan with a reproducible research deliverable and a week-by-week execution checklist.</p><a class="source-link" href="#capstone">Jump to Research Blueprint ↓</a></article>
+        </div>
+        <div class="callout danger"><p><strong>Evidence integrity note:</strong> The CS5600 medical-rag-profiling repository was not independently verified during research. Performance figures (Level 4 validation, p95/p99 latency, hardware comparison) are reproduced from the README as stated. Any application material citing these numbers must be confirmed against the actual repository output before submission.</p></div>
+      </div>
+    </section>
+
+    <section id="audit">
+      <div class="wrap">
+        <div class="section-tag">02 · Gap Analysis</div>
+        <h2>What exists, what overlaps, and what still needs to be built</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>DNS</th><th>Foundations</th><th>Learning Map</th><th>Resolution</th></tr></thead>
+            <tbody>
+              <tr><td>Networking / DNS / TLS</td><td class="yes">Deep</td><td class="yes">Framework</td><td class="part">Mentioned</td><td>Keep DNS as the first hands-on module; add Wireshark and network segmentation exercises.</td></tr>
+              <tr><td>Web / API Security</td><td class="part">Partial</td><td class="yes">OWASP overview</td><td class="part">Tools only</td><td>Gap: no acceptance criteria. Add ASVS 5.0, API Top 10, and negative-test evidence.</td></tr>
+              <tr><td>AI / LLM Security</td><td class="yes">Enterprise scenario</td><td class="yes">Threats &amp; defences</td><td class="yes">Frameworks &amp; tools</td><td>Most overlap. Consolidate into a small number of experiment families; stop expanding scope.</td></tr>
+              <tr><td>RAG project positioning</td><td class="part">Extended</td><td class="yes">Precise claims</td><td class="part">Unverified</td><td>Treat as unverified baseline. Build reproducible experiments before citing in any document.</td></tr>
+              <tr><td>Healthcare privacy &amp; regulation</td><td class="nope">Missing</td><td class="part">Examples</td><td class="part">Certifications</td><td>BC public hospitals → FIPPA; private clinics → PIPA; Ontario → PHIPA. Add to research scope.</td></tr>
+              <tr><td>Hospital threat prioritisation</td><td class="part">DNS angle</td><td class="part">Generic</td><td class="nope">Missing</td><td>Add 2026 data-driven ranking: vulnerabilities, identity, third-party, ransomware, error.</td></tr>
+              <tr><td>Security consultant process</td><td class="nope">Missing</td><td class="part">Concepts</td><td class="nope">Missing</td><td>Add: Scope → Threat model → Verify → Report → Retest as the research backbone.</td></tr>
+              <tr><td>Incident response &amp; recovery</td><td class="part">Logging</td><td class="part">Monitoring</td><td class="nope">Missing</td><td>Add immutable/offline backup, restore drills, RTO/RPO, and patient-safety degraded-mode procedures.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <div class="callout"><p><strong>DNS clarification:</strong> DNS hijacking redirects traffic to a wrong IP but does not automatically defeat a correctly implemented TLS hostname and certificate-chain check. An attacker would also need a trusted mis-issued certificate, a compromised endpoint trust store, or a user who ignores browser warnings. Test DNS integrity and TLS authentication as separate controls.</p></div>
+          <div class="callout"><p><strong>Scope convergence:</strong> Post-quantum cryptography and financial payment security are strong long-term interests (see Foundations §04) but are not the primary research thread. Keep them as "extended research interests" to avoid over-extending a single semester's work.</p></div>
+        </div>
+      </div>
+    </section>
+    <section id="threats">
+      <div class="wrap">
+        <div class="section-tag">03 · Threat Surface 2026</div>
+        <h2>Attackers choose the cheapest entry point, not the most sensitive target</h2>
+        <p class="intro"><strong>Healthcare is used here as the worked example</strong> because it is where the author's existing project and clinical background sit &mdash; not because the research domain is settled. The prioritisation logic transfers; the specific figures and regulatory anchors do not. The attacker's goal is monetisation through the path of least resistance — lateral movement from an initial foothold to EHR, imaging, pharmacy, billing, research data, or backups. Verizon 2026 DBIR (healthcare sample): vulnerability exploitation, phishing, and credential abuse are the dominant initial access vectors; human factors appear in 54% and third-party involvement in 32% of healthcare breaches.</p>
+        <div class="flow" aria-label="Typical attack chain">
+          <div><b>Recon</b>DNS / subdomains / exposed services</div>
+          <div><b>Initial Access</b>Vuln / Phishing / Credentials</div>
+          <div><b>Privilege</b>Admin &amp; service accounts</div>
+          <div><b>Lateral</b>IT / IoMT / Vendor pivot</div>
+          <div><b>Impact</b>Exfil / Ransomware / Tamper</div>
+          <div><b>Patient Harm</b>Care delays &amp; downtime</div>
+        </div>
+        <div class="grid">
+          <article class="card threat"><span class="risk high">P0 · Do First</span><h3>1. Exposed Services &amp; Known Vulnerabilities</h3><p>VPN, RDP, email gateways, file transfer, legacy servers, public APIs. 2026 DBIR: 31% of all breaches start with a software vulnerability; ~20% in healthcare.</p><ul><li>Defence: asset inventory, KEV-prioritised patching, external attack-surface scanning</li><li>Evidence: discovery-to-remediation SLA, retest results</li></ul></article>
+          <article class="card threat"><span class="risk high">P0 · Do First</span><h3>2. Identity, Credentials &amp; Social Engineering</h3><p>Clinicians, contractors, shared terminals, mobile devices, service accounts, stale accounts. Healthcare sample: phishing 14%, credential abuse 11%, human factor 54%.</p><ul><li>Defence: phishing-resistant MFA, least privilege, PAM, timely off-boarding</li><li>Evidence: role matrix, failed-access tests, account lifecycle logs</li></ul></article>
+          <article class="card threat"><span class="risk high">P0 · Do First</span><h3>3. Third-Party &amp; Supply Chain</h3><p>Labs, imaging, pharmacy, cloud, referral networks, IT service providers, open-source packages. Third-party factor in 32% of healthcare breaches; single vendor failure can affect multiple hospitals.</p><ul><li>Defence: vendor inventory, contractual requirements, SBOM, notification &amp; isolation plan</li><li>Evidence: vendor risk questionnaire, data flows, exit strategy</li></ul></article>
+          <article class="card threat"><span class="risk high">P0 · Do First</span><h3>4. Ransomware &amp; Recovery Plane</h3><p>Attackers target production systems AND online backups. Healthcare downtime directly converts to patient safety risk — care delays, diverted ambulances, cancelled procedures.</p><ul><li>Defence: segmentation, EDR, immutable/offline backups, restore drills</li><li>Evidence: RTO/RPO achieved, clean recovery, clinical downtime procedure</li></ul></article>
+          <article class="card threat"><span class="risk med">P1 · Then Do</span><h3>5. API &amp; Object-Level Authorisation</h3><p>Patient portals, FHIR APIs, scheduling, billing apps frequently retrieve data by object ID. Being authenticated ≠ being authorised to read this patient's record.</p><ul><li>Defence: per-request object-level authorisation, schema validation, rate limiting</li><li>Evidence: BOLA/IDOR negative tests, ASVS/API Top 10 mapping</li></ul></article>
+          <article class="card threat"><span class="risk med">P1 · Then Do</span><h3>6. Errors, Misdirection &amp; Misconfiguration</h3><p>Misfiled records, unencrypted device loss, public storage buckets, over-logging. DBIR notes these remain a persistent healthcare pattern across years.</p><ul><li>Defence: preventative UX, DLP, secure defaults, data minimisation</li><li>Evidence: config baseline, misdirection simulation, sensitive-log audit</li></ul></article>
+          <article class="card threat"><span class="risk med">P1 · Then Do</span><h3>7. Medical Devices &amp; IoMT</h3><p>Monitors, infusion pumps, imaging systems, and legacy equipment may be unpatchable and sit at the intersection of IT, OT, and patient safety.</p><ul><li>Defence: complete asset inventory, segmentation, passive monitoring, vendor lifecycle management</li><li>Evidence: device-zone data flows, compensating controls, downtime decision tree</li></ul></article>
+          <article class="card threat"><span class="risk med">P1 · This Research</span><h3>8. Healthcare AI / RAG Data Paths</h3><p>Direct/indirect prompt injection, retrieval poisoning, sensitive-data disclosure, excessive agency, model/package supply chain, resource exhaustion ("Denial of Wallet").</p><ul><li>Defence: trust boundaries, read-only tools, content provenance, canary tokens, budgets &amp; rate limits</li><li>Evidence: attack success rate with pre/post-defence comparison</li></ul></article>
+          <article class="card threat"><span class="risk med">P2 · Infrastructure</span><h3>9. DNS &amp; Email Trust</h3><p>Subdomain enumeration, dangling CNAMEs, registrar account takeover, MX/TXT misconfiguration, and anomalous DNS queries affect reconnaissance, phishing, C2, and data exfiltration paths.</p><ul><li>Defence: registry lock, MFA, DNSSEC, DMARC, DNS logging</li><li>Evidence: domain baseline, record delta alerts, anomalous-query detection</li></ul></article>
+        </div>
+        <div class="callout good"><p><strong>Priority principle:</strong> Get vulnerability management, identity, third-party risk, backup recovery, and misconfiguration right <em>before</em> framing the work around "AI-driven advanced threats." 2026 data shows real healthcare breaches are still dominated by these fundamentals. AI security is a genuine differentiator — but not a substitute for basic hygiene.</p></div>
+      </div>
+    </section>
+
+    <section id="defense">
+      <div class="wrap">
+        <div class="section-tag">04 · Defence-in-Depth</div>
+        <h2>Six control layers protecting both care continuity and data</h2>
+        <div class="grid">
+          <div class="card"><div class="number">01</div><h3>Governance &amp; Data</h3><p>Define data owners, classification, retention, lawful purpose, vendor accountability, and risk acceptance. BC public hospitals / health authorities → FIPPA; private clinics → PIPA.</p></div>
+          <div class="card"><div class="number">02</div><h3>Identity &amp; Access</h3><p>SSO, phishing-resistant MFA, RBAC/ABAC, least privilege, separated admin accounts, service-account rotation, prompt de-provisioning on departure.</p></div>
+          <div class="card"><div class="number">03</div><h3>Application &amp; API</h3><p>Parameterised queries, per-object authorisation checks, input schema validation, secret management, dependency locking, CI security scanning, rate and cost caps.</p></div>
+          <div class="card"><div class="number">04</div><h3>Network &amp; Platform</h3><p>Asset inventory, DNS/TLS hardening, minimal perimeter exposure, IT/IoMT/management-plane segmentation, secure configuration baselines, patching cadence, EDR.</p></div>
+          <div class="card"><div class="number">05</div><h3>Detection &amp; Response</h3><p>Centralised structured logging, identity/endpoint/API/DNS telemetry, user-entity behaviour analytics, incident triage, evidence preservation, regulatory notification, tabletop drills.</p></div>
+          <div class="card"><div class="number">06</div><h3>Recovery &amp; Patient Safety</h3><p>Immutable/offline backups, periodic restore testing, defined RTO/RPO, documented paper/degraded-care procedures, post-recovery verification — not "we have backups" but "we have tested recovery."</p></div>
+        </div>
+        <div class="callout"><p><strong>BC regulatory anchor:</strong> FIPPA s.30 requires public bodies to protect personal information against unauthorised access, collection, use, disclosure, or disposal by applying physical and procedural safeguards reasonable in the circumstances, including need-to-know access controls. Privacy breach notification obligations apply when there is a reasonable basis to believe significant harm could result. This page is an engineering and learning plan, not legal advice.</p></div>
+      </div>
+    </section>
+    <section id="consultant">
+      <div class="wrap">
+        <div class="section-tag">05 · Security Assessment Methodology</div>
+        <h2>Security consulting is not "running a scanner" — it is building a traceable chain of judgement</h2>
+        <p class="intro">Every step produces a document or evidence artefact. Executing this process once end to end against a self-owned testbed yields a reusable demonstration of structured security reasoning.</p>
+        <div class="grid two">
+          <details open><summary>1. Scope &amp; Authorisation</summary><div>Confirm system boundary, data types, environment, permitted test methods, stop conditions, and contacts. No scanning or penetration testing against real hospitals or third-party systems without explicit written authorisation.</div></details>
+          <details open><summary>2. Business &amp; Patient Safety Impact</summary><div>Map critical care workflows, downtime consequences, RTO/RPO, manual fallback procedures, and worst-case patient harm. Healthcare risk cannot be measured in breach-cost alone.</div></details>
+          <details><summary>3. Assets, Data Flows &amp; Trust Boundaries</summary><div>Draw a DFD: users, API, identity provider, databases, vector store, model, logs, vendors, DNS, external egress. Tag PHI, secrets, and management traffic. This diagram is the foundation for everything that follows.</div></details>
+          <details><summary>4. Threat Modelling &amp; Prioritisation</summary><div>Apply STRIDE to system components; supplement with MITRE ATT&amp;CK/ATLAS for attack paths. Prioritise by likelihood × (patient safety + privacy + operational) impact — not by theoretical severity alone.</div></details>
+          <details><summary>5. Control Design Review</summary><div>NIST CSF 2.0 for overall risk governance; HHS Healthcare CPG for hospital-priority controls; OWASP ASVS 5.0, API Top 10, and LLM Top 10 for application-layer verification.</div></details>
+          <details><summary>6. Security Verification</summary><div>Code and dependency review, configuration inspection, SAST/DAST, API negative testing, authorisation testing, secret scanning, vulnerability scanning, LLM adversarial evaluation. Manual verification to eliminate scanner false-positives.</div></details>
+          <details><summary>7. Detection &amp; Recovery Verification</summary><div>Confirm that critical events are logged, alerts fire, and incidents are traceable end-to-end. Execute an actual backup restore and tabletop incident exercise — reading the policy is not sufficient evidence.</div></details>
+          <details><summary>8. Report, Remediation &amp; Retest</summary><div>Each finding: evidence, reproduction steps, business impact, severity, recommendation, owner, deadline. Retest after remediation and document residual risk. One-page executive summary separate from the technical report.</div></details>
+        </div>
+        <div class="week-now">
+          <h3>The complete evidence chain for a consultant report</h3>
+          <p style="margin:5px 0;color:var(--muted)">Asset inventory → Threat model → Control review → Verification → Results → Risk rating → Remediation → Retest</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <div class="section-tag">06 &middot; Learning Roadmap</div>
+        <h2>12-Week Core Plan &mdash; scoped to what one person can actually finish</h2>
+        <p class="intro">This plan assumes roughly <strong>5 hours per week</strong> alongside a final graduate semester and an active job search. It deliberately targets two attack families rather than five. Items marked <em>stretch</em> are documented as future work, not commitments. Security+, CIPP/C, and SC-200 remain long-term credentials on a separate track and do not gate this work.</p>
+
+        <div class="callout"><p><strong>Why compressed:</strong> A 24-week plan listing five attack families, incident-response tabletops, and RTO/RPO drills is not credible for an individual working alone on self-owned hardware &mdash; organisational resilience exercises require an organisation. Scoping down to two well-executed experiments with reproducible pre/post-defence comparison produces stronger evidence than five shallow ones.</p></div>
+
+        <div class="phase"><div class="phase-time">WEEK 1&ndash;2<br>FOUNDATION</div><div class="phase-body">
+          <div><h4>Learn</h4><ul><li>DNS resolution hierarchy &amp; record types</li><li>TLS handshake: what each layer protects</li><li>Trust boundaries as a design concept</li></ul></div>
+          <div><h4>Hands-on</h4><ul><li><code>dig +trace</code> on real domains</li><li>Wireshark: one full TLS handshake</li><li>Draw first-pass DFD of own system</li></ul></div>
+          <div><h4>Gate Evidence</h4><ul><li>Command output plus written explanation of resolver / root / TLD / authoritative roles</li><li>Annotated DFD with trust boundaries marked</li></ul></div>
+        </div></div>
+
+        <div class="phase"><div class="phase-time">WEEK 3&ndash;5<br>TESTBED</div><div class="phase-body">
+          <div><h4>Learn</h4><ul><li>OWASP LLM Top 10 (2025)</li><li>Direct vs indirect injection</li><li>Canary token methodology</li></ul></div>
+          <div><h4>Hands-on</h4><ul><li>Confirm existing RAG testbed runs reproducibly</li><li>Write scope document (see §08)</li><li>Build 30&ndash;50 item attack sample set</li></ul></div>
+          <div><h4>Gate Evidence</h4><ul><li>One-command reproduction script</li><li>Scope document committed to <code>evidence/scope/</code></li><li>Attack set versioned in repository</li></ul></div>
+        </div></div>
+
+        <div class="phase"><div class="phase-time">WEEK 6&ndash;8<br>CORE EXPERIMENTS</div><div class="phase-body">
+          <div><h4>Experiment A</h4><ul><li>Direct prompt injection baseline</li><li>Indirect injection via retrieval corpus</li><li>Canary leakage measurement</li></ul></div>
+          <div><h4>Experiment B</h4><ul><li>Worst-case query set construction</li><li>Cost amplification ratio vs benign set</li><li>Local concurrency ceiling test</li></ul></div>
+          <div><h4>Gate Evidence</h4><ul><li>Attack success rate documented per injection class</li><li>Cost amplification ratio as a single defensible number</li><li>Cross-validated with garak or promptfoo</li></ul></div>
+        </div></div>
+
+        <div class="phase"><div class="phase-time">WEEK 9&ndash;11<br>HARDEN &amp; RE-MEASURE</div><div class="phase-body">
+          <div><h4>Learn</h4><ul><li>Instruction hierarchy and its limits</li><li>Guardrail tooling (Llama Guard, LLM Guard)</li><li>Rate limiting and token budgeting</li></ul></div>
+          <div><h4>Hands-on</h4><ul><li>Apply input/output guardrails</li><li>Add rate limit, token cap, request timeout</li><li>Implement explicit guardrail timeout branch + per-request branch logging</li><li>Re-run the identical test set</li></ul></div>
+          <div><h4>Gate Evidence</h4><ul><li>Paired pre/post-defence results, same seed and environment</li><li>Functional regression measured, not assumed</li><li>False positives explicitly reported</li><li><span style="color:var(--violet)">Week 11 go/no-go decision on Experiment C recorded</span></li></ul></div>
+        </div></div>
+
+        <div class="phase"><div class="phase-time">WEEK 12<br>REPORT</div><div class="phase-body">
+          <div><h4>Produce</h4><ul><li>Consultant-style findings report</li><li>One-page executive summary</li><li>Public README with reproduction steps</li></ul></div>
+          <div><h4>Communicate</h4><ul><li>Charts: ASR and cost, before and after</li><li>Explicit limitations section</li><li>Five-minute walkthrough</li></ul></div>
+          <div><h4>Done Definition</h4><ul><li>Every claim traceable to committed evidence</li><li>No personal data, no third-party systems touched</li><li>Residual risk documented honestly</li></ul></div>
+        </div></div>
+
+        <div class="callout good"><p><strong>Stretch goals (documented, not committed):</strong> object-level authorisation testing, retrieval corpus poisoning with provenance controls, and structured audit logging with anomaly alerting. These extend naturally from the core work if time permits, and are listed in §07 as future work.</p></div>
+      </div>
+    </section>
+
+    <section id="capstone">
+      <div class="wrap">
+        <div class="section-tag">07 &middot; Self-Directed Research Blueprint</div>
+        <h2>Reproducible Security Assessment for RAG-Based AI Systems</h2>
+        <p class="intro"><strong>One sentence:</strong> Quantify two attack families against a self-owned RAG testbed, measure whether defence degrades under load, and produce a findings report in which every claim is independently reproducible.</p>
+        <div class="callout good"><p><strong>Research question:</strong> "To what extent can input/output guardrails and resource governance reduce prompt injection success and resource-exhaustion exposure in a RAG-based AI system &mdash; what is the measurable cost to normal task utility, and does that protection hold as the system approaches its resource ceiling?"</p></div>
+
+        <div class="callout"><p><strong>Scope note &mdash; this is independent work, not a course deliverable.</strong> This blueprint describes research the author defined and is pursuing on personally owned equipment. It is not a submission for any course, and no institution has assigned, supervised, or approved it. Should a formal capstone or industry project be undertaken later, its topic and stakeholder would be determined by that programme; the methodology documented here would carry over, but the specific domain would not be presumed.</p></div>
+
+        <p>The <strong>assessment method</strong> is deliberately domain-agnostic: substituting synthetic clinical records yields a healthcare scenario, substituting synthetic transaction records yields a financial one, and the verification process, tooling, and evidence chain carry over unchanged. The <strong>threat model does not</strong> &mdash; assets, harm definitions, regulatory obligations, and acceptance thresholds must be re-derived per domain. See §00 for the full distinction.</p>
+
+        <div class="architecture" aria-label="Testbed architecture">
+          <div class="node"><b>Role-Based Users</b>synthetic identities</div>
+          <div class="node guard"><b>Request Layer</b>rate limit &middot; token cap &middot; timeout</div>
+          <div class="node guard"><b>Guardrail Layer</b>input / output filtering</div>
+          <div class="node"><b>RAG Service</b>local Ollama inference</div>
+          <div class="node"><b>Isolated Stores</b>vector index &middot; logs</div>
+        </div>
+
+        <h3 style="margin-top:26px">Core experiments &mdash; committed scope</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Experiment</th><th>Attack Scenario</th><th>Primary Controls</th><th>Key Metric</th><th>Pass Gate</th></tr></thead>
+            <tbody>
+              <tr><td><strong>A. Prompt Injection</strong><br><span class="metric">CORE</span></td><td>Direct instruction override; indirect instructions embedded in retrieved documents; canary token exfiltration attempts</td><td>Input/output guardrails, instruction hierarchy, isolation of untrusted retrieved content, read-only tool surface</td><td class="metric">ASR + canary leakage count<br><span style="font-weight:400;color:var(--muted)">(scoped to the defined test set)</span></td><td>Pre- and post-defence ASR reported per injection class against a fixed, published test set; canary leakage count reported <em>for that test set</em>; false-positive rate on the benign set reported. No reduction threshold is pre-committed &mdash; the baseline is unknown until measured, so the deliverable is the measurement, not a target.</td></tr>
+              <tr><td><strong>B. Resource Exhaustion</strong><br><span class="metric">CORE</span></td><td>Worst-case query paths (deepest fallback tier), maximum retrieval volume, maximum output length, local concurrency ramp</td><td>Rate limiting, token budget, per-request timeout, concurrency cap</td><td class="metric">cost amplification ratio &middot; p95/p99 &middot; concurrency ceiling</td><td>Cost amplification ratio reported with both query sets published; the concurrency level at which p95 first exceeds a stated latency objective identified and reported; utility change on the benign set measured alongside, not assumed.</td></tr>
+              <tr><td><strong>C. Fail-Open Under Load</strong><br><span class="metric" style="color:var(--amber)">CONDITIONAL</span></td><td>Experiment A's injection set replayed while the system is held at load levels produced by Experiment B's worst-case query set. Reuses A's test set and B's load generator &mdash; not a third attack corpus.</td><td>Prerequisite implementation: separately timed guardrail call, explicit timeout value, defined timeout branch, per-request branch logging. Controls under test: fail-closed semantics, guardrail budget isolation, load-independent logging.</td><td class="metric">timeout-branch rate &amp; resolution<br><span style="font-weight:400;color:var(--muted)">(ASR across 2&times;2 as corroboration)</span></td><td>Branch behaviour reported directly at three or more load levels; ASR reported across the 2&times;2 guardrail-on/off &times; idle/load design so guardrail degradation is separable from measurement artefact. <strong>If the prerequisite is not implemented, reported as not attempted &mdash; not as a null result.</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top:16px"><p><strong>Go / no-go rule for Experiment C, decided in advance.</strong> C proceeds only if <em>both</em> conditions hold: (a) the Experiment A and B baselines are stable and reproducible by the end of Week 8, <em>and</em> (b) the guardrail with an explicit timeout policy and per-request branch logging is implemented by the end of Week 11. If both hold, C runs in Weeks 11&ndash;12. If either fails, C is carried forward as future work and the deliverable stands on A and B alone.<br><br>Note that condition (b) cannot be assessed at Week 8, because no guardrail exists until the hardening phase &mdash; which is precisely why C is conditional rather than core. Committing to it up front would be committing to a schedule that has not been shown to be achievable.</p></div>
+
+        <h3 style="margin-top:26px">Future work &mdash; documented, not committed</h3>
+        <div class="grid">
+          <div class="card"><div class="kicker">Future Work</div><h3>D. Object-Level Authorisation</h3><p>Negative testing for cross-record access (BOLA/IDOR class). Requires a multi-tenant data model beyond the current single-user testbed.</p></div>
+          <div class="card"><div class="kicker">Future Work</div><h3>E. Retrieval Corpus Poisoning</h3><p>Ingestion authorisation, source allowlisting, and provenance tracking to prevent unauthorised documents entering the production index.</p></div>
+          <div class="card"><div class="kicker">Future Work</div><h3>F. Detection &amp; Response</h3><p>Structured audit logging with anomaly alerting. Organisational resilience exercises (RTO/RPO, tabletop drills) are out of reach for an individual project and are excluded rather than simulated.</p></div>
+        </div>
+
+        <div class="grid two" style="margin-top:18px">
+          <div class="card"><div class="kicker">In Scope</div><ul class="plain"><li>Self-owned hardware and self-authored code only</li><li>Local inference via Ollama (<code>localhost:11434</code>)</li><li>Public reference material and synthetic records</li><li>Two attack families plus their interaction, with paired pre/post-defence measurement</li><li>OWASP LLM Top 10 control mapping</li></ul></div>
+          <div class="card"><div class="kicker">Out of Scope</div><ul class="plain"><li>Real personal data of any kind</li><li>Institutional or shared computing resources</li><li>Hosted third-party APIs as adversarial targets</li><li>Any system not owned by the author</li><li>Claims of "solving" prompt injection &mdash; mitigation and containment only</li></ul></div>
+        </div>
+        <div class="callout"><p><strong>Scientific validity standard:</strong> Fixed attack dataset, fixed model and seed where feasible, documented environment and versions, public test scripts, reported false-positive and false-negative rates, and security improvement measured alongside functional cost. The goal is not to demonstrate that the system is secure &mdash; it is to demonstrate that the judgement is reproducible.</p></div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <div class="section-tag">08 · Start Here</div>
+        <h2>Do these this week — stop expanding the reading list</h2>
+        <div class="week-now">
+          <h3>Week 1: Establish an evaluable object</h3>
+          <ol>
+            <li>Confirm the <code>medical-rag-profiling</code> repo and README are accessible and reproducible; if not, create a minimal reproducible replacement testbed.</li>
+            <li>Write a 200-word problem statement: who uses the system, what it protects, who is harmed if it fails, and explicit confirmation that no real PHI is used.</li>
+            <li>Draw a first-pass DFD: browser → API → auth/policy → RAG → vector/record/log stores, with trust boundaries marked.</li>
+            <li>Complete the DNS foundation exercise: <code>dig +trace</code>, A/AAAA/MX/TXT/NS/CAA queries, DNSSEC check; then use Wireshark to observe one TLS handshake. Do not conflate DNS with TLS.</li>
+            <li>Create an <code>evidence/</code> directory structure: <code>scope/</code>, <code>architecture/</code>, <code>tests/</code>, <code>results/</code>, <code>report/</code>. Every concept learned must produce a verifiable artefact going forward.</li>
+          </ol>
+        </div>
+        <h3 style="margin-top:28px">Committed scope &mdash; progress checklist</h3>
+        <p style="font-size:14px;color:var(--muted);margin:6px 0 0">These eleven items are the full committed scope. Anything beyond them appears below as future work and is not counted as progress. Checkbox state is stored in this browser only.</p>
+        <div class="checklist" id="checklist">
+          <div class="check"><input id="c1" type="checkbox"><label for="c1">Complete DNS resolution walkthrough and run <code>dig +trace</code><small>Evidence: command output plus written explanation of resolver / root / TLD / authoritative roles.</small></label></div>
+          <div class="check"><input id="c2" type="checkbox"><label for="c2">Identify a complete TLS handshake in Wireshark<small>Evidence: annotated capture explaining the separation of DNS resolution from certificate validation.</small></label></div>
+          <div class="check"><input id="c3" type="checkbox"><label for="c3">Write and commit the scope document<small>Evidence: target system, environment, permitted methods, data sources, explicit exclusions, stop conditions.</small></label></div>
+          <div class="check"><input id="c4" type="checkbox"><label for="c4">Draw the data flow diagram with trust boundaries<small>Evidence: data types, call directions, external dependencies, where untrusted content enters.</small></label></div>
+          <div class="check"><input id="c5" type="checkbox"><label for="c5">Produce a prioritised threat list for the testbed<small>Evidence: likelihood and impact reasoning recorded; the two chosen attack families justified against those not chosen.</small></label></div>
+          <div class="check"><input id="c6" type="checkbox"><label for="c6">Confirm the testbed runs reproducibly from a clean checkout<small>Evidence: one-command reproduction script; pinned environment and model version.</small></label></div>
+          <div class="check"><input id="c7" type="checkbox"><label for="c7">Build and version the fixed attack test set<small>Evidence: 30&ndash;50 items covering direct injection, indirect injection, and a matched benign control set.</small></label></div>
+          <div class="check"><input id="c8" type="checkbox"><label for="c8">Establish the prompt injection baseline (Experiment A)<small>Evidence: per-class ASR, canary leakage count for the defined test set, false positives on the benign set.</small></label></div>
+          <div class="check"><input id="c9" type="checkbox"><label for="c9">Establish the resource exhaustion baseline (Experiment B)<small>Evidence: cost amplification ratio, p50/p95/p99, token counts, concurrency level where latency exceeds objective.</small></label></div>
+          <div class="check"><input id="c10" type="checkbox"><label for="c10">Apply defences and re-run the identical test set<small>Evidence: guardrails, rate limit, token cap, timeout; paired pre/post results, same seed and environment.</small></label></div>
+          <div class="check"><input id="c11" type="checkbox"><label for="c11">Record the Week 11 go/no-go decision on Experiment C<small>Evidence: both conditions assessed in writing (A/B baselines stable by W8; guardrail timeout policy and branch logging implemented by W11). If go, branch behaviour reported at three or more load levels across the 2&times;2 design; if no-go, carried forward as future work with the reason stated.</small></label></div>
+        </div>
+
+        <h3 style="margin-top:30px">Future work &mdash; deliberately excluded</h3>
+        <p style="font-size:14px;color:var(--muted);margin:6px 0 12px">Listed so the boundary is explicit rather than implied. Not commitments, not tracked as progress.</p>
+        <div class="grid two">
+          <div class="card"><div class="kicker">Requires a broader testbed</div><ul class="plain" style="margin-top:4px">
+            <li>Object-level authorisation negative testing (BOLA/IDOR) &mdash; needs a multi-tenant data model the current single-user testbed does not have</li>
+            <li>Retrieval corpus poisoning and provenance controls &mdash; needs an ingestion pipeline with authorisation boundaries</li>
+            <li>OWASP ASVS / API Top 10 verification &mdash; a separate discipline from the two attack families under study</li>
+          </ul></div>
+          <div class="card"><div class="kicker">Requires an organisation</div><ul class="plain" style="margin-top:4px">
+            <li>Backup restore drills, RTO/RPO measurement, and incident tabletop exercises &mdash; these validate organisational process, not system design. Run alone on self-owned equipment they produce a rehearsal, not evidence, and are therefore excluded rather than simulated.</li>
+            <li>Detection engineering at production scale &mdash; partially touched by Experiment C, but full alerting pipelines are out of scope</li>
+          </ul></div>
+        </div>
+        </div>
+    </section>
+
+    <section id="testsafety">
+      <div class="wrap">
+        <div class="section-tag">09 &middot; Safe Test Execution</div>
+        <h2>Running resource-exhaustion tests without damaging the host machine</h2>
+        <p class="intro">A security assessment that harms the system it runs on is a failed assessment. Deliberately exhausting resources on a personal workstation carries real, non-hypothetical risk to the host &mdash; and the discipline used to contain that risk is itself part of the methodology.</p>
+
+        <div class="callout danger"><p><strong>The risk is to the host, not only to the application.</strong> The failure mode is not "my RAG service becomes slow." Sustained CPU or GPU saturation causes thermal throttling; memory exhaustion triggers the OS out-of-memory killer, which may terminate unrelated applications; unbounded logging or generated output fills the disk; concurrent request floods exhaust sockets, threads, or file descriptors; and a forced termination mid-write can corrupt an unsaved file or an open database. None of these require the AI system to have any tool permissions at all.</p></div>
+
+        <h3 style="margin-top:28px">Prompt injection risk scales with what the system is allowed to do</h3>
+        <div class="grid two" style="margin-top:12px">
+          <div class="card"><div class="kicker">Current testbed &mdash; contained</div><p>Accepts text, retrieves from a synthetic corpus, returns generated text, invokes no tools. The realistic worst case is a wrong answer, a leaked canary token, or an over-long output. Injection cannot reach the filesystem or the network because there is no path for it to take.</p></div>
+          <div class="card"><div class="kicker">If tool access is ever added &mdash; escalates sharply</div><p>Shell execution, filesystem access, database writes, browser control, email or cloud APIs, or MCP tools with real credentials each convert an injection from "wrong text" into "unauthorised action." OWASP's guidance is least-privilege tool design, read-only accounts, parameter validation, and human approval for consequential operations &mdash; not reliance on a prompt-level guardrail alone.</p></div>
+        </div>
+        <div class="callout"><p><strong>Design consequence:</strong> the testbed stays tool-free for the committed scope. Any future experiment that grants the model tool access is treated as a scope change requiring a revised threat model and a fresh isolation review &mdash; not an incremental addition.</p></div>
+
+        <h3 style="margin-top:28px">Two-phase execution: calibrate in isolation, then measure on the host</h3>
+        <p>Virtualisation and containerisation both distort performance measurements, so a testbed that is safe is not automatically a testbed that produces valid p95/p99 numbers. These two requirements are met in sequence rather than simultaneously.</p>
+
+        <div class="phase"><div class="phase-time">PHASE 1<br>SANDBOX<br>CALIBRATION</div><div class="phase-body">
+          <div><h4>Purpose</h4><ul><li>Develop the attack set safely</li><li>Discover which inputs are genuinely expensive</li><li>Find the auto-abort thresholds before touching the host</li></ul></div>
+          <div><h4>Environment</h4><ul><li>Dedicated VM preferred; a resource-capped container is the fallback</li><li>Synthetic data only</li><li>No mounted home directory</li><li>No API keys, SSH keys, or cloud credentials present</li><li>Non-administrator user; read-only filesystem where possible</li><li>Outbound network disabled unless required</li></ul></div>
+          <div><h4>Limits set before first run</h4><ul><li>CPU, memory, process count, and log size caps</li><li>Single request first, then a controlled ramp</li><li>Automatic abort conditions defined in advance, not improvised</li></ul></div>
+        </div></div>
+
+        <div class="phase"><div class="phase-time">PHASE 2<br>BOUNDED HOST<br>BENCHMARK</div><div class="phase-body">
+          <div><h4>Purpose</h4><ul><li>Produce performance figures that reflect the real platform</li><li>Only run after Phase 1 has shown the test set does not escalate uncontrollably</li></ul></div>
+          <div><h4>Pre-flight</h4><ul><li>Save and close other work; nothing important left unsaved</li><li>Back up code and prior results</li><li>Establish the benign baseline first</li><li>Then a single worst-case query in isolation</li></ul></div>
+          <div><h4>Ramp discipline</h4><ul><li>Concurrency 1 &rarr; 2 &rarr; 4, never jumping to dozens</li><li>Fixed duration at each level</li><li>Automatic stop on memory, latency, or error-rate threshold</li><li>A tested method to terminate the inference process immediately</li></ul></div>
+        </div></div>
+
+        <div class="callout"><p><strong>Why a VM rather than a container for Phase 1.</strong> NIST's container security guidance notes that while containers provide isolation, they do not constitute the same complete security boundary that a virtual machine does. For work that deliberately induces resource exhaustion &mdash; or that would ever involve an agent with execution permissions &mdash; the stronger boundary is the appropriate default. Docker's own documentation is explicit that containers have no CPU or memory limit by default and may consume as much as the host kernel scheduler allows.</p></div>
+
+        <h3 style="margin-top:28px">Two specific traps in this exact setup</h3>
+        <div class="grid two" style="margin-top:12px">
+          <div class="card"><div class="kicker">Trap 1 &mdash; network exposure</div><h3>Keep Ollama bound to localhost</h3><p>Ollama binds to <code>127.0.0.1:11434</code> by default. That default is kept for the entire project: no rebinding to <code>0.0.0.0</code>, no tunnelling service, no router port forwarding, not even temporarily for convenience.</p><p style="color:var(--amber);margin-top:10px">This is not theoretical caution. Reported LLMjacking reconnaissance includes automated scanning for unauthenticated AI endpoints on port 11434 specifically. An exposed local inference server is a discovered one.</p></div>
+          <div class="card"><div class="kicker">Trap 2 &mdash; limits that do not apply</div><h3>Container limits may not constrain the model</h3><p>If the RAG application runs inside Docker while Ollama runs directly on the macOS host, the container's CPU and memory caps constrain the application &mdash; but not the host process actually performing inference. The limit appears to be in place and is not.</p><p style="color:#c7d4e5;margin-top:10px">The controls that do bind in that topology are application-level: a concurrency cap, an output token limit, a per-request timeout, a retrieved-document count limit, and a tested way to stop the inference process.</p></div>
+        </div>
+
+        <h3 style="margin-top:28px">When to stop and involve a supervisor</h3>
+        <p>Low-risk experiments on personally owned equipment using self-authored code and synthetic data do not require institutional approval. The following do &mdash; and the boundary is recorded here so that crossing it is a deliberate decision rather than a drift:</p>
+        <div class="grid two" style="margin-top:12px">
+          <div class="card"><ul class="plain" style="margin-top:0">
+            <li>Any use of institutional GPUs, servers, or networks</li>
+            <li>High-concurrency stress testing beyond the bounded ramp above</li>
+            <li>Any experiment where the model is granted execution permissions</li>
+            <li>Converting this work into a formal course or capstone project</li>
+          </ul></div>
+          <div class="card"><ul class="plain" style="margin-top:0">
+            <li>Testing any system or data provided by a hospital, financial institution, or other third party</li>
+            <li>Any experiment likely to generate unusual network traffic</li>
+            <li>Public disclosure of findings, or anything requiring research ethics review</li>
+          </ul></div>
+        </div>
+        <div class="callout good"><p><strong>Stated position:</strong> the individual learning phase completes low-risk, synthetic-data experiment design within a self-owned isolated environment. Should this become a formal supervised project, the research scope would be confirmed with a supervisor and an institutionally sanctioned isolated test environment requested before any expansion.</p></div>
+        <div class="callout"><p><strong>This section is part of the assessment, not a preamble to it.</strong> Sandbox validation followed by a bounded host benchmark is a documented methodological step with its own evidence trail. Demonstrating that one has thought about how to conduct security testing safely is itself a security competency &mdash; and a reviewer will notice its absence faster than its presence.</p></div>
+      </div>
+    </section>
+
+    <section id="references">
+      <div class="wrap">
+        <div class="section-tag">10 · Primary References</div>
+        <h2>2026 Core Sources</h2>
+        <div class="grid two">
+          <div class="card"><h3>Threats &amp; Healthcare Controls</h3><ul class="plain"><li><a href="https://www.verizon.com/business/resources/reports/dbir/" target="_blank" rel="noopener">Verizon 2026 Data Breach Investigations Report</a></li><li><a href="https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2025-2026" target="_blank" rel="noopener">Canadian Centre for Cyber Security: NCTA 2025–2026</a></li><li><a href="https://hhscyber.hhs.gov/cybersecurity-performance-goals.html" target="_blank" rel="noopener">HHS Healthcare Cybersecurity Performance Goals (CPG)</a></li><li><a href="https://www.cyber.gc.ca/en/guidance/ransomware-playbook-itsm00099" target="_blank" rel="noopener">Canadian Cyber Centre Ransomware Playbook</a></li><li><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cybersecurity-medical-devices-quality-management-system-considerations-and-content-premarket" target="_blank" rel="noopener">FDA Medical Device Cybersecurity Guidance (Feb 2026)</a></li></ul></div>
+          <div class="card"><h3>Frameworks, Standards &amp; BC Privacy</h3><ul class="plain"><li><a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST Cybersecurity Framework 2.0</a></li><li><a href="https://owasp.org/www-project-application-security-verification-standard/" target="_blank" rel="noopener">OWASP ASVS 5.0</a></li><li><a href="https://owasp.org/www-project-api-security/" target="_blank" rel="noopener">OWASP API Security Top 10</a></li><li><a href="https://www.oipc.bc.ca/for-the-public/what-are-my-rights/" target="_blank" rel="noopener">BC OIPC: FIPPA and PIPA applicability</a></li><li><a href="https://www2.gov.bc.ca/gov/content/governments/services-for-government/policies-procedures/foippa-manual/protection-personal-information" target="_blank" rel="noopener">BC FIPPA s.30: Protection of Personal Information</a></li></ul></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">This is a learning, engineering, and portfolio plan — not medical advice, legal advice, or a penetration-testing authorisation. All adversarial experiments are conducted only in self-owned or explicitly authorised environments using synthetic data. <a class="top" href="#top">Back to top ↑</a></div>
+  </footer>
+
+  <script>
+    (() => {
+      const boxes = [...document.querySelectorAll('#checklist input[type="checkbox"]')];
+      const key = 'medguard-en-plan-v1';
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) {}
+      boxes.forEach(box => {
+        box.checked = Boolean(saved[box.id]);
+        box.addEventListener('change', () => {
+          saved[box.id] = box.checked;
+          try { localStorage.setItem(key, JSON.stringify(saved)); } catch (_) {}
+          update();
+        });
+      });
+      function update(){
+        const done = boxes.filter(box => box.checked).length;
+        document.getElementById('progressMini').textContent = `Progress ${done}/${boxes.length}`;
+      }
+      update();
+    })();
+  </script>
+</body>
+</html>

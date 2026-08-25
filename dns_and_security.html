@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="DNS resolution mechanics, attack surface, and defences, extended with a cross-sector worked example on card payment authorisation and enterprise LLM assistant risk.">
+<title>DNS &amp; Security &mdash; Technical Deep Dive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07111f;--panel:#0d1a2b;--panel-2:#111f32;--line:#24364d;
+  --ink:#e8eef7;--ink-dim:#98a9bf;
+  --signal:#5eead4;--blue:#7dd3fc;--amber:#fbbf24;--danger:#fb7185;--violet:#c4b5fd;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(251,191,36,.06),transparent 60%),var(--bg);
+  color:var(--ink);font-family:var(--body);line-height:1.65;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(251,191,36,.28);}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 110px;}
+a{color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(94,234,212,.3);}
+a:hover{border-bottom-color:var(--signal);}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel-2);padding:2px 6px;border-radius:4px;color:var(--signal);}
+section{padding:52px 0;border-bottom:1px solid var(--line);}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;}
+.sec-num{font-family:var(--mono);color:var(--amber);font-size:14px;}
+h2{font-family:var(--disp);font-size:23px;margin:0;color:#fff;}
+h3{font-family:var(--disp);font-size:16px;color:#fff;margin:0 0 6px;}
+p{color:#c4cee0;margin:0 0 14px;}
+h4.subhead{font-family:var(--mono);color:var(--ink-dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px;}
+.note{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--signal);padding:14px 18px;border-radius:6px;font-size:14.5px;color:var(--ink-dim);}
+.note b{color:var(--ink);}
+.note.warn{border-left-color:var(--amber);}
+.note.stop{border-left-color:var(--danger);}
+.ascii-wrap{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:18px 20px;margin:16px 0;overflow-x:auto;}
+.ascii-wrap pre{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#c4cee0;margin:0;white-space:pre;}
+.backlink{display:inline-block;margin-top:20px;font-family:var(--mono);font-size:12.5px;}
+footer{padding:38px 0 0;color:var(--ink-dim);font-size:12.5px;}
+footer a{color:var(--ink-dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.hero{padding:74px 0 38px;border-bottom:1px solid var(--line);}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(27px,4vw,40px);line-height:1.15;margin:18px 0 10px;color:#fff;}
+.subtitle{color:var(--ink-dim);font-size:16px;max-width:640px;margin:0 0 22px;}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:24px;font-family:var(--mono);font-size:12.5px;}
+nav.toc a{color:var(--ink-dim);border:none;}
+nav.toc a:hover{color:var(--amber);}
+nav.toc span{color:var(--line);}
+.hop{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line);}
+.hop:last-child{border-bottom:none;}
+.hop .n{font-family:var(--mono);font-size:12px;color:var(--amber);padding-top:3px;}
+.hop .t{color:#fff;font-weight:600;font-size:14.5px;}
+.hop .d{font-size:13.5px;color:#c4cee0;margin-top:3px;}
+.rec{display:grid;grid-template-columns:80px 1fr;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;}
+.rec:last-child{border-bottom:none;}
+.rec .r{font-family:var(--mono);font-size:12.5px;color:var(--signal);}
+</style>
+
+<header class="hero">
+  <div class="eyebrow">Companion Document &middot; Technical Deep Dive</div>
+  <h1>DNS &amp; Security<br><span style="font-size:.58em;color:var(--ink-dim);font-weight:500;">Why name resolution is the first thing an attacker touches</span></h1>
+  <p class="subtitle">Resolution mechanics, the attack surface they create, the defences that address each one, and two worked examples applying the same reasoning outside healthcare: card payment authorisation and enterprise LLM assistants.</p>
+  <nav class="toc">
+    <a href="#how">01 How DNS works</a><span>/</span>
+    <a href="#why">02 Why it matters</a><span>/</span>
+    <a href="#attack">03 Attack surface</a><span>/</span>
+    <a href="#defend">04 Defences</a><span>/</span>
+    <a href="#hands">05 Practice</a><span>/</span>
+    <a href="#payments">06 Worked example: payments</a><span>/</span>
+    <a href="#llm-risk">07 Worked example: LLM assistants</a>
+  </nav>
+  <a class="backlink" href="./index.html">&larr; Back to the integrated research plan</a>
+</header>
+
+<section id="how">
+  <div class="sec-head"><span class="sec-num">01</span><h2>How DNS works</h2></div>
+  <p>DNS translates human-readable domain names into machine-routable IP addresses. It is distributed, cached, and almost entirely invisible during normal operation &mdash; and those three properties are the source of its security problems.</p>
+
+  <h4 class="subhead">The path of a single query</h4>
+  <div>
+    <div class="hop"><span class="n">1</span><div><div class="t">The client asks a resolver</div>
+      <div class="d">Typically an ISP resolver or a public service. The resolver performs the lookup on the client's behalf and <b>caches</b> the answer.</div></div></div>
+    <div class="hop"><span class="n">2</span><div><div class="t">The resolver asks a root server</div>
+      <div class="d">The root does not hold the answer but knows which servers are authoritative for the top-level domain.</div></div></div>
+    <div class="hop"><span class="n">3</span><div><div class="t">The resolver asks the TLD server</div>
+      <div class="d">The TLD server likewise does not hold the answer, but identifies the authoritative nameserver for the specific domain.</div></div></div>
+    <div class="hop"><span class="n">4</span><div><div class="t">The resolver asks the authoritative server</div>
+      <div class="d">This server holds the record and is the single source of truth for the domain.</div></div></div>
+    <div class="hop"><span class="n">5</span><div><div class="t">The resolver caches and returns the answer</div>
+      <div class="d">Retained for the duration of the record's TTL. This is why a DNS change does not propagate instantly, and why a poisoned cache entry persists.</div></div></div>
+  </div>
+
+  <h4 class="subhead">Record types relevant to security</h4>
+  <div>
+    <div class="rec"><span class="r">A / AAAA</span><div>Maps a name to an IPv4 or IPv6 address.</div></div>
+    <div class="rec"><span class="r">CNAME</span><div>An alias pointing to another name. A dangling CNAME is the precondition for subdomain takeover.</div></div>
+    <div class="rec"><span class="r">MX</span><div>Designates the mail handler. Modification enables mail interception.</div></div>
+    <div class="rec"><span class="r">TXT</span><div>Arbitrary text; in practice the carrier for SPF, DKIM, and DMARC anti-spoofing policy.</div></div>
+    <div class="rec"><span class="r">NS</span><div>Designates the authoritative nameservers. Modification transfers control of the entire domain.</div></div>
+    <div class="rec"><span class="r">CAA</span><div>Restricts which certificate authorities may issue certificates for the domain.</div></div>
+  </div>
+</section>
+<style>
+.why{background:linear-gradient(135deg,rgba(251,191,36,.07),rgba(251,113,133,.04));border:1px solid rgba(251,191,36,.32);border-radius:11px;padding:20px 22px;margin-top:10px;}
+.why ul{margin:10px 0 0;padding-left:20px;color:#c4cee0;font-size:14.5px;}
+.why li{margin-bottom:8px;}
+.atk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+@media(max-width:640px){.atk-grid{grid-template-columns:1fr;}}
+.a{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px 17px;}
+.a .n{color:#fff;font-weight:600;font-size:14.5px;margin-bottom:5px;}
+.a .d{font-size:13px;color:#c4cee0;}
+.a .sc{font-size:12.5px;color:var(--ink-dim);margin-top:7px;border-top:1px dashed var(--line);padding-top:6px;}
+.a .sc b{color:var(--amber);font-weight:500;}
+.def{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);}
+.def:last-child{border-bottom:none;}
+.def .k{font-family:var(--mono);font-size:12.5px;color:var(--signal);padding-top:3px;}
+.def .b{font-size:14px;color:#c4cee0;}
+.def .b b{color:#fff;}
+.cmd{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px;font-family:var(--mono);font-size:13px;color:#c4cee0;overflow-x:auto;}
+.cmd .c{color:var(--signal);}
+.cmd .cm{color:var(--ink-dim);}
+.cmd div{margin-bottom:8px;}
+.cmd div:last-child{margin-bottom:0;}
+</style>
+
+<section id="why">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Why DNS is a security concern</h2></div>
+  <div class="why">
+    <p style="margin-bottom:0;"><b style="color:#fff">DNS is where trust begins, and the original protocol was designed without authentication.</b></p>
+    <ul>
+      <li><b style="color:#fff">It precedes encryption.</b> A client must resolve a name before it can establish a TLS session. If resolution is subverted, TLS then protects a connection to the attacker's server.</li>
+      <li><b style="color:#fff">The base protocol does not authenticate responses.</b> Classic DNS is unencrypted UDP; the first plausible answer received is accepted.</li>
+      <li><b style="color:#fff">Caching propagates a false answer.</b> Poisoning one resolver affects every client it serves, for the duration of the TTL.</li>
+      <li><b style="color:#fff">It is the natural starting point for reconnaissance.</b> Subdomain enumeration maps an organisation's infrastructure &mdash; staging environments, internal tooling, cloud resources &mdash; before any packet is sent to those systems.</li>
+      <li><b style="color:#fff">It is rarely monitored.</b> DNS traffic is a blind spot in many organisations, which makes it an effective channel for command-and-control and data exfiltration.</li>
+    </ul>
+  </div>
+  <div class="note warn" style="margin-top:16px;"><b>An important qualification.</b> DNS hijacking redirects traffic, but it does not by itself defeat a correctly implemented TLS hostname and certificate-chain check. An attacker would additionally require a mis-issued or fraudulently obtained certificate, a compromised trust store on the endpoint, or a user willing to click through a browser warning. DNS integrity and TLS authentication are therefore separate controls and should be reasoned about, and tested, separately.</div>
+</section>
+
+<section id="attack">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Attack surface</h2></div>
+  <div class="atk-grid">
+    <div class="a"><div class="n">Cache poisoning</div>
+      <div class="d">A forged response is accepted and cached before the legitimate answer arrives, then served to every downstream client.</div>
+      <div class="sc"><b>Effect:</b> large-scale redirection to attacker infrastructure with no visible change in the address bar.</div></div>
+    <div class="a"><div class="n">Domain hijacking</div>
+      <div class="d">Compromise of the registrar account rather than any server, allowing NS records to be repointed wholesale.</div>
+      <div class="sc"><b>Effect:</b> complete control of both web traffic and mail for the duration.</div></div>
+    <div class="a"><div class="n">Subdomain takeover</div>
+      <div class="d">A CNAME still points at a decommissioned cloud resource, which the attacker re-registers.</div>
+      <div class="sc"><b>Root cause:</b> service retired without removing the DNS record. Common in large estates.</div></div>
+    <div class="a"><div class="n">DNS tunnelling</div>
+      <div class="d">Data encoded into query names and exfiltrated through DNS traffic.</div>
+      <div class="sc"><b>Why it works:</b> DNS is seldom blocked and seldom inspected, making it a preferred covert channel.</div></div>
+    <div class="a"><div class="n">Amplification for denial of service</div>
+      <div class="d">Small spoofed queries elicit large responses directed at a victim address.</div>
+      <div class="sc"><b>Characteristic:</b> high amplification factor at negligible attacker cost.</div></div>
+    <div class="a"><div class="n">Typosquatting and homograph domains</div>
+      <div class="d">Registration of visually similar names to support credential phishing.</div>
+      <div class="sc"><b>Sector note:</b> a persistent operational burden for financial institutions and their brand protection functions.</div></div>
+  </div>
+  <div class="note stop" style="margin-top:16px;"><b>The unifying observation:</b> most of these require no compromise of the target's servers at all. They alter how others <em>locate</em> the target. This places DNS alongside certificate authorities as trust infrastructure &mdash; a category where the failure mode is misplaced confidence rather than breached perimeter.</div>
+</section>
+<section id="defend">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Defences</h2></div>
+  <p>These mechanisms address different problems and are frequently conflated. Distinguishing them is the point of this section.</p>
+  <div style="margin-top:8px;">
+    <div class="def"><span class="k">DNSSEC</span><div class="b"><b>Addresses: is this answer authentic?</b> Cryptographic signatures over DNS records provide origin authentication and integrity, countering cache poisoning. It does <b style="color:var(--amber)">not encrypt</b> &mdash; queries remain observable. Deployment remains limited.</div></div>
+    <div class="def"><span class="k">DoH / DoT</span><div class="b"><b>Addresses: who can see what I am resolving?</b> DNS over HTTPS and DNS over TLS encrypt the query channel against eavesdropping and tampering in transit. They do <b style="color:var(--amber)">not authenticate the answer itself</b>, and are complementary to DNSSEC rather than a replacement. They also reduce enterprise visibility into DNS, which is a genuine trade-off.</div></div>
+    <div class="def"><span class="k">CAA records</span><div class="b"><b>Addresses: who may issue certificates for this name?</b> Constrains the set of certificate authorities permitted to issue, reducing exposure to mis-issuance.</div></div>
+    <div class="def"><span class="k">Registry lock &amp; MFA</span><div class="b"><b>Addresses: can the domain be taken outright?</b> Protects the registrar account rather than the protocol. Appropriate for any high-value domain, since domain hijacking bypasses every server-side control.</div></div>
+    <div class="def"><span class="k">SPF / DKIM / DMARC</span><div class="b"><b>Addresses: can someone send mail as this domain?</b> Published as TXT records; the foundation of anti-spoofing and a routine compliance expectation in regulated sectors.</div></div>
+    <div class="def"><span class="k">DNS logging</span><div class="b"><b>Addresses: would anyone notice?</b> Enables detection of tunnelling, command-and-control beaconing, and anomalous resolution patterns. Frequently the largest and most tractable gap.</div></div>
+  </div>
+</section>
+
+<section id="hands">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Practice</h2></div>
+  <p>DNS is a topic where direct observation is substantially faster than reading. The following commands establish the mechanics described in §01.</p>
+  <div class="cmd">
+    <div><span class="cm"># Basic A record lookup</span><br><span class="c">dig</span> example.com</div>
+    <div><span class="cm"># Full delegation path from the root &mdash; the single most instructive query</span><br><span class="c">dig</span> +trace example.com</div>
+    <div><span class="cm"># Specific record types</span><br><span class="c">dig</span> example.com MX<br><span class="c">dig</span> example.com TXT<br><span class="c">dig</span> example.com NS<br><span class="c">dig</span> example.com CAA</div>
+    <div><span class="cm"># Query a specific resolver, bypassing the local cache</span><br><span class="c">dig</span> @8.8.8.8 example.com</div>
+    <div><span class="cm"># Check whether DNSSEC is enabled</span><br><span class="c">dig</span> +dnssec example.com</div>
+  </div>
+  <div class="note" style="margin-top:16px;"><b>A useful comparative exercise:</b> run the DNSSEC, CAA, and DMARC checks across a set of large financial institutions and health authorities. The variation in deployment is substantial and makes the gap between published best practice and observed practice concrete rather than abstract. <a href="https://messwithdns.net" target="_blank" rel="noopener">Mess With DNS</a> provides a free sandbox domain for making and breaking records safely.</div>
+</section>
+<style>
+.flow-step{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);}
+.flow-step:last-child{border-bottom:none;}
+.flow-step .sn{font-family:var(--mono);font-size:12px;color:var(--amber);}
+.flow-step .st{font-size:14px;color:#c4cee0;}
+.flow-step .st b{color:#fff;}
+.flow-step .st .atk{font-family:var(--mono);font-size:11.5px;color:var(--danger);display:block;margin-top:3px;}
+.vuln-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.vtag{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border-radius:5px;border:1px solid var(--line);color:var(--ink-dim);}
+.vtag.high{color:var(--danger);border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08);}
+.vtag.mid{color:var(--amber);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);}
+</style>
+
+<section id="payments">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Worked example: card payment authorisation</h2></div>
+
+  <div class="note" style="margin-bottom:18px;"><b>Why a payments example appears in this document.</b> The security reasoning developed here is not specific to any one industry, and confining study to a single familiar sector produces a narrow model of risk. This section applies the same trust-infrastructure analysis to card payment authorisation &mdash; a domain with different assets, different regulatory obligations, and different definitions of harm, but an identical underlying question: which participant in a chain is trusted to say who someone is, and what happens when that participant is subverted. It was constructed as a self-directed exercise in reasoning about a sector outside the author's clinical background.</div>
+
+  <p>A contactless payment completes in well under a second. The following describes what occurs in that interval, and where the trust dependencies sit.</p>
+
+  <div class="ascii-wrap">
+<pre>
+  Cardholder              Merchant               Acquiring Bank
+  ┌─────────────┐      ┌────────────┐         ┌──────────────┐
+  │  Card /     │─NFC─▶│ POS or web │─HTTPS──▶│  Acquirer    │
+  │  Phone      │ Chip │  checkout  │  TLS    │  processor   │
+  └─────────────┘      └────────────┘         └──────┬───────┘
+                                                     │
+                                    Authorisation    │
+                                    request          ▼
+                                      ┌────────────────────────────┐
+                                      │   ★  CARD NETWORK  ★       │
+                                      │                            │
+                                      │  • Routes to correct issuer│
+                                      │  • Real-time risk scoring  │
+                                      │    (sub-100ms budget)      │
+                                      │  • Fraud decisioning       │
+                                      └─────────────┬──────────────┘
+                                                    │
+                                    Forward to      │
+                                    issuer          ▼
+                                      ┌────────────────────────────┐
+                                      │   Issuing Bank             │
+                                      │                            │
+                                      │  Verify: balance, PIN,     │
+                                      │  CVV, velocity, geography  │
+                                      └─────────────┬──────────────┘
+                                                    │
+                                  Approve / Decline │
+                                                    │
+                                  ◀─────────────────┘
+                                  Returned to merchant
+</pre>
+  </div>
+
+  <p style="font-size:13.5px;color:var(--ink-dim);margin-bottom:20px;"><b style="color:#fff">Tokenisation</b> is the structural control worth noting: in a tokenised transaction the real card number is largely absent from the flow, replaced by a surrogate value scoped to a device or merchant. Interception of the token yields materially less than interception of the primary account number would.</p>
+
+  <p>Each stage carries a distinct attack surface:</p>
+  <div style="margin-top:4px;">
+    <div class="flow-step"><span class="sn">1</span><div class="st">
+      <b>Cardholder device</b>
+      <span class="atk">Card skimming · malicious NFC applications · credential phishing for PIN or one-time codes</span>
+    </div></div>
+    <div class="flow-step"><span class="sn">2</span><div class="st">
+      <b>Merchant point of sale or checkout page</b>
+      <span class="atk">Point-of-sale memory-scraping malware · client-side skimming scripts injected into checkout pages · DNS-level redirection of the payment page</span>
+    </div></div>
+    <div class="flow-step"><span class="sn">3</span><div class="st">
+      <b>Transport</b>
+      <span class="atk">Fraudulently obtained certificates combined with DNS manipulation · interception requiring compromise of both name resolution and certificate validation</span>
+    </div></div>
+    <div class="flow-step"><span class="sn">4</span><div class="st">
+      <b>Card network</b>
+      <span class="atk">API authentication weaknesses · adversarial manipulation of machine-learning fraud scoring · insider misuse · third-party and acquisition-related supply chain exposure</span>
+    </div></div>
+    <div class="flow-step"><span class="sn">5</span><div class="st">
+      <b>Issuing bank</b>
+      <span class="atk">Credential stuffing leading to account takeover · social engineering of support staff · one-time code interception via SIM swap</span>
+    </div></div>
+  </div>
+
+  <div class="note" style="margin-top:18px;"><b>The connection back to §01&ndash;§04.</b> Every arrow in this diagram other than the contactless link requires a name to be resolved to an address first. An adversary able to manipulate resolution at stage 2 or 3 can redirect the flow to infrastructure they control, and TLS will then faithfully protect the connection to the wrong destination. This is the same property described at the outset: DNS is where trust begins, which makes it the first thing worth examining in any architecture.</div>
+
+  <div class="note warn" style="margin-top:14px;"><b>Cross-sector observation.</b> Comparing this flow against a clinical system reveals that the mechanisms are largely shared &mdash; identity, transport, trust infrastructure, third-party dependency &mdash; while the consequences are not. A payment failure is measured in transaction value and fraud loss; a clinical system failure is measured in care delay and patient harm. The assessment method transfers between sectors; the threat model, asset inventory, and acceptance thresholds must be re-derived.</div>
+</section>
+<section id="llm-risk">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Worked example: enterprise LLM assistants</h2></div>
+
+  <p>Organisations increasingly grant AI assistants authenticated access to internal data so that staff can query it in natural language. The authorisation model is conventional; the failure mode is not.</p>
+  <p><b style="color:#fff">If the assistant can be persuaded to act outside its intended scope, the database authorisation controlling it becomes largely decorative</b> &mdash; because the assistant is acting with its own legitimate credentials, not the attacker's.</p>
+
+  <div class="ascii-wrap">
+<pre>
+  ┌──────────────────────────────────────────────────────────────────┐
+  │            Typical enterprise LLM assistant architecture          │
+  └──────────────────────────────────────────────────────────────────┘
+
+  Intended flow:
+
+  Staff query            LLM assistant          Tools / database
+  ┌──────────┐          ┌────────────┐          ┌─────────────┐
+  │ "Balance │──query──▶│  Interpret │──SQL───▶ │  Customer   │
+  │  for     │          │  intent,   │          │  database   │
+  │  client  │          │  generate  │◀─result──│             │
+  │  A?"     │          │  query     │          └─────────────┘
+  └──────────┘          └─────┬──────┘
+                              │
+                       Answer returned
+
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Vector 1 — SQL injection via generated query                │
+  │                                                              │
+  │  If the model concatenates user-supplied text directly into  │
+  │  a query string, classical injection applies unchanged.      │
+  │                                                              │
+  │  Control: parameterised queries on all model-generated SQL.  │
+  │  This vector is fully solvable and should not remain open.   │
+  └──────────────────────────────────────────────────────────────┘
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Vector 2 — Direct prompt injection                          │
+  │                                                              │
+  │  The user instructs the model to disregard its operating     │
+  │  constraints and disclose data outside their entitlement.    │
+  │                                                              │
+  │  Control: instruction hierarchy, privilege enforcement at    │
+  │  the data layer rather than in the prompt. Partial only.     │
+  └──────────────────────────────────────────────────────────────┘
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Vector 3 — Indirect prompt injection  (most serious)        │
+  │                                                              │
+  │  Instructions are embedded in content the assistant will     │
+  │  later ingest as ordinary data: an uploaded document, a      │
+  │  support ticket, a free-text field in a record.              │
+  │                                                              │
+  │  The attacker never interacts with the assistant directly.   │
+  │  They only need their text to reach it.                      │
+  │                                                              │
+  │  Control: treat all retrieved content as untrusted; do not   │
+  │  grant an assistant that reads untrusted input the ability   │
+  │  to act externally. No complete mitigation exists.           │
+  └──────────────────────────────────────────────────────────────┘
+</pre>
+  </div>
+
+  <h4 class="subhead">Why authorisation alone is insufficient</h4>
+  <div style="margin-top:4px;">
+    <div class="flow-step"><span class="sn">1</span><div class="st">
+      <b>Authorisation is granted to the assistant, not to the request</b>
+      <span class="atk">The service account typically holds broader entitlements than any individual user. A successful injection borrows that identity rather than escalating its own.</span>
+    </div></div>
+    <div class="flow-step"><span class="sn">2</span><div class="st">
+      <b>The model cannot structurally distinguish instruction from data</b>
+      <span class="atk">Parameterised queries solve SQL injection because the channels are separable. Natural language offers no equivalent separation, which is why this attack class is mitigated rather than closed.</span>
+    </div></div>
+    <div class="flow-step"><span class="sn">3</span><div class="st">
+      <b>Risk scales sharply with outbound capability</b>
+      <span class="atk">An assistant able to send mail, call external APIs, or write to shared storage completes the pattern of private data access, untrusted input, and an exfiltration channel &mdash; the combination under which injection becomes data loss rather than a wrong answer.</span>
+    </div></div>
+  </div>
+
+  <h4 class="subhead">Review questions for such a system</h4>
+  <p style="font-size:14.5px;">
+    <b style="color:#fff">1.</b> Is every capability granted to the assistant actually required? Read-only in preference to write; own-record scope in preference to global.<br>
+    <b style="color:#fff">2.</b> Do consequential actions &mdash; transfers, deletions, outbound messages &mdash; require human confirmation?<br>
+    <b style="color:#fff">3.</b> Which ingested content originates from an untrusted source? Support tickets, uploaded files, and free-text fields all qualify.<br>
+    <b style="color:#fff">4.</b> Is there an audit record sufficient to reconstruct what the assistant did, and would it survive the system being under load?
+  </p>
+
+  <div class="vuln-tags">
+    <span class="vtag high">OWASP LLM01 Prompt Injection</span>
+    <span class="vtag high">OWASP LLM06 Excessive Agency</span>
+    <span class="vtag high">OWASP LLM02 Sensitive Information Disclosure</span>
+    <span class="vtag mid">OWASP LLM05 Improper Output Handling</span>
+    <span class="vtag mid">OWASP A03 Injection</span>
+    <span class="vtag mid">OWASP A01 Broken Access Control</span>
+  </div>
+  <p style="font-size:13px;color:var(--ink-dim);margin-top:10px;">Vectors 2 and 3 above are the subject of Experiment A in the <a href="./index.html">integrated research plan</a>; question 4 relates to Experiment C.</p>
+</section>
+
+<footer>
+  <p>Original material. Compiled August 2026; verify time-sensitive claims against primary sources before relying on them.</p>
+  <p>Companion documents: <a href="./index.html">index.html</a> (integrated research plan) &middot; <a href="./security_foundations.html">security_foundations.html</a> (technical reference) &middot; <a href="./learning_map.html">learning_map.html</a> (certification roadmap)</p>
+</footer>
+
+</div>
+</body>
+</html>

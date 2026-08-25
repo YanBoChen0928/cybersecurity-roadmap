@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Technical reference covering networking layers, common vulnerability classes, cryptographic primitives, post-quantum migration, and AI/LLM attack surfaces, with an honest assessment of a prior systems-profiling project.">
+<title>Security Foundations &mdash; Technical Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07111f;--panel:#0d1a2b;--panel-2:#111f32;--line:#24364d;
+  --ink:#e8eef7;--ink-dim:#98a9bf;
+  --signal:#5eead4;--blue:#7dd3fc;--amber:#fbbf24;--danger:#fb7185;--quantum:#c4b5fd;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:radial-gradient(1100px 600px at 15% -10%,rgba(196,181,253,.09),transparent 60%),var(--bg);
+  color:var(--ink);font-family:var(--body);line-height:1.65;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(196,181,253,.3);}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px 110px;}
+a{color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(94,234,212,.3);}
+a:hover{border-bottom-color:var(--signal);}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel-2);padding:2px 6px;border-radius:4px;color:var(--signal);}
+section{padding:54px 0;border-bottom:1px solid var(--line);}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;}
+.sec-num{font-family:var(--mono);color:var(--signal);font-size:14px;}
+h2{font-family:var(--disp);font-size:24px;margin:0;color:#fff;}
+h3{font-family:var(--disp);font-size:16px;color:#fff;margin:0 0 6px;}
+p{color:#c4cee0;margin:0 0 14px;}
+h4.subhead{font-family:var(--mono);color:var(--ink-dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:26px 0 8px;}
+.note{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--signal);padding:14px 18px;border-radius:6px;font-size:14.5px;color:var(--ink-dim);}
+.note b{color:var(--ink);}
+.note.warn{border-left-color:var(--amber);}
+.note.stop{border-left-color:var(--danger);}
+.note.q{border-left-color:var(--quantum);}
+.backlink{display:inline-block;margin-top:20px;font-family:var(--mono);font-size:12.5px;}
+footer{padding:40px 0 0;color:var(--ink-dim);font-size:12.5px;}
+footer a{color:var(--ink-dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.hero{padding:74px 0 38px;border-bottom:1px solid var(--line);}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;color:var(--quantum);text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--quantum);box-shadow:0 0 12px var(--quantum);}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.2vw,42px);line-height:1.15;margin:18px 0 10px;color:#fff;}
+.subtitle{color:var(--ink-dim);font-size:16px;max-width:660px;margin:0 0 22px;}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:26px;font-family:var(--mono);font-size:12.5px;}
+nav.toc a{color:var(--ink-dim);border:none;}
+nav.toc a:hover{color:var(--quantum);}
+nav.toc span{color:var(--line);}
+.claim-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;}
+.claim-table th{text-align:left;font-family:var(--mono);font-size:11px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;padding:0 10px 10px;border-bottom:1px solid var(--line);}
+.claim-table td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:#c4cee0;}
+.claim-table tr:last-child td{border-bottom:none;}
+.ok{color:var(--signal);font-family:var(--mono);font-size:12px;white-space:nowrap;}
+.no{color:var(--danger);font-family:var(--mono);font-size:12px;white-space:nowrap;}
+.qa{margin-top:14px;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+.qa-row{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line);}
+.qa-row:last-child{border-bottom:none;}
+.qa-l{background:var(--panel-2);padding:14px 12px;font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);display:flex;align-items:center;border-right:1px solid var(--line);}
+.qa-r{padding:14px 16px;background:var(--panel);font-size:14.5px;color:#c4cee0;}
+.qa-r b{color:#fff;}
+.qa-r .dim{color:var(--ink-dim);font-size:13px;}
+.calc{margin-top:16px;background:var(--panel-2);border:1px solid rgba(251,191,36,.3);border-radius:9px;padding:16px 18px;}
+.calc-t{font-family:var(--mono);font-size:11.5px;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.calc-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;flex-wrap:wrap;}
+.calc-k{color:var(--ink-dim);}
+.calc-v{color:#c4cee0;font-family:var(--mono);font-size:13px;}
+.calc-v b{color:var(--amber);}
+.calc-note{margin-top:12px;font-size:13.5px;color:#c4cee0;line-height:1.6;}
+.calc-note b{color:#fff;}
+@media(max-width:560px){.qa-row{grid-template-columns:1fr;}.qa-l{border-right:none;border-bottom:1px solid var(--line);}}
+</style>
+
+<header class="hero">
+  <div class="eyebrow">Companion Document &middot; Technical Reference</div>
+  <h1>Security Foundations<br><span style="font-size:.58em;color:var(--ink-dim);font-weight:500;">Networking &middot; Cryptography &middot; Post-Quantum &middot; AI Attack Surfaces</span></h1>
+  <p class="subtitle">A concept reference supporting the applied research documented in the integrated plan. Assumes prior grounding in retrieval systems, information retrieval, web development, generative AI, and operating systems; addresses the networking and cryptography gaps that remain.</p>
+  <nav class="toc">
+    <a href="#project">01 Prior project assessment</a><span>/</span>
+    <a href="#net">02 Networking</a><span>/</span>
+    <a href="#vuln">03 Vulnerability classes</a><span>/</span>
+    <a href="#crypto">04 Cryptography</a><span>/</span>
+    <a href="#quantum">05 Post-quantum transition</a><span>/</span>
+    <a href="#ai">06 AI attack surfaces</a><span>/</span>
+    <a href="#sequence">07 Study sequence</a>
+  </nav>
+  <a class="backlink" href="./index.html">&larr; Back to the integrated research plan</a>
+</header>
+<section id="project">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Prior project: what can and cannot be claimed</h2></div>
+  <p>The applied research described in the <a href="./index.html">integrated plan</a> builds on an existing artefact: a performance-profiling study of a retrieval-augmented generation pipeline over medical reference material, completed as a final project for a graduate operating systems course. That project was a systems-performance exercise, not a security assessment. This section states precisely which of its elements are security-relevant and which claims would be unsupported.</p>
+  <p><b style="color:#fff">The security relevance does not lie in the medical domain.</b> It lies in the structure: an LLM service with input validation, resource telemetry, and a retrieval index. That structure is identical in financial, legal, or any other setting handling confidential material.</p>
+
+  <table class="claim-table">
+    <tr><th>Element present in the project</th><th>Claimable</th><th>Accurate framing</th></tr>
+    <tr>
+      <td><b style="color:#fff">Tiered query validation</b><br>rejecting out-of-scope queries</td>
+      <td><span class="ok">YES</span></td>
+      <td>A genuine input scope validation mechanism. It was designed for correctness rather than adversarial robustness, and <b style="color:var(--amber)">was never tested against evasion</b> &mdash; a limitation that must be stated wherever it is cited.</td>
+    </tr>
+    <tr>
+      <td><b style="color:#fff">p95 / p99 tail latency analysis</b><br>500ms sampling, CPU and memory timelines</td>
+      <td><span class="ok">YES</span></td>
+      <td>The observability foundation required to detect resource exhaustion. Median 10.60s and p99 17.35s on the local platform quantify the tail behaviour.</td>
+    </tr>
+    <tr>
+      <td><b style="color:#fff">Approximate nearest-neighbour vector index</b><br>with dual-index retrieval</td>
+      <td><span class="ok">YES</span></td>
+      <td>Establishes familiarity with the surface where retrieval poisoning and embedding weaknesses apply &mdash; as recognition of an attack surface, not as defensive work performed.</td>
+    </tr>
+    <tr>
+      <td><b style="color:#fff">Local inference server</b><br><code>localhost:11434</code></td>
+      <td><span class="ok">YES</span></td>
+      <td>A concrete entry point into network security: the default API exposes no authentication, so binding it beyond the loopback interface would publish an unauthenticated inference endpoint. This is a documented reconnaissance target (see §05 note).</td>
+    </tr>
+    <tr>
+      <td>Adversarial red-teaming or prompt injection defence</td>
+      <td><span class="no">NO</span></td>
+      <td>Not performed. Stating it as planned future work is both accurate and more credible than overstating scope.</td>
+    </tr>
+    <tr>
+      <td>Security assessment or handling of real protected health information</td>
+      <td><span class="no">NO</span></td>
+      <td>The corpus consisted of curated public clinical guidance, not patient records. No compliance experience should be implied.</td>
+    </tr>
+  </table>
+
+  <div class="note warn" style="margin-top:18px;"><b>The accurate summary:</b> a multi-tier query validation mechanism was built and its tail latency behaviour quantified, but the system was never examined from an adversary's perspective. Scope validation is not adversarial robustness, and the gap between the two is the specific reason the research in the integrated plan exists. Naming a limitation precisely demonstrates more understanding than overstating a capability.</div>
+
+  <div id="latency" style="margin-top:34px;padding-top:30px;border-top:1px solid var(--line);">
+  <h3 style="font-size:19px;margin-bottom:10px;">How performance measurement becomes security analysis</h3>
+  <p>The original profiling addressed a capacity question: whether the workload justified GPU acceleration. The same instrumentation, asked a different question, becomes threat analysis.</p>
+
+  <div class="qa">
+    <div class="qa-row"><div class="qa-l">Capacity question</div><div class="qa-r"><b>&ldquo;Under normal load, is this fast enough?&rdquo;</b><br><span class="dim">Assumes users act in good faith. Determines hardware provisioning.</span></div></div>
+    <div class="qa-row"><div class="qa-l">Security question</div><div class="qa-r"><b>&ldquo;Can someone <u>deliberately</u> force the system down its most expensive path?&rdquo;</b><br><span class="dim">Assumes an adversary searching for the costliest input. Determines rate limiting policy.</span></div></div>
+  </div>
+  <p style="margin-top:14px;">Both questions use identical instruments &mdash; latency distribution, CPU timeline, memory peak. Only the assumption about the user differs.</p>
+
+  <h4 class="subhead">Why tail percentiles rather than the mean</h4>
+  <p><b style="color:#fff">The mean conceals the attack.</b> A system averaging 10 seconds appears acceptable; a p99 of 17 seconds indicates that some fraction of requests traverse a substantially more expensive path. In performance analysis that fraction is an outlier to be discounted. In security analysis <b style="color:var(--amber)">it is precisely what an adversary is searching for</b>, and the objective is to make every request resemble it.</p>
+
+  <div class="calc">
+    <div class="calc-t">Derived from the project's own measurements &mdash; local platform</div>
+    <div class="calc-row"><span class="calc-k">Median latency</span><span class="calc-v">10.60s</span></div>
+    <div class="calc-row"><span class="calc-k">Tail latency</span><span class="calc-v">p99 = 17.35s</span></div>
+    <div class="calc-row"><span class="calc-k">Tail spread ratio</span><span class="calc-v">17.35 &divide; 10.60 = <b>1.64&times;</b></span></div>
+    <div class="calc-row"><span class="calc-k">CPU utilisation</span><span class="calc-v">759.9% &divide; 1200% (12 cores) = <b>~63% consumed</b></span></div>
+    <div class="calc-note">Two security-relevant observations follow. First, a tail spread of 1.64&times; indicates that a minority of requests traverse a materially more expensive path &mdash; the target for amplification. Second, and more consequentially, roughly 63% of available CPU is consumed under a <b>single-user</b> workload, leaving little headroom to absorb concurrent requests. The volume required to induce service degradation is therefore lower than intuition suggests. <b>Available compute headroom is itself a security parameter</b>, and this follows directly from the measurements rather than from assumption.</div>
+  </div>
+
+  <h4 class="subhead">The corresponding attack technique</h4>
+  <p>The general class is <b style="color:#fff">input-induced resource exhaustion</b>: rather than saturating a service with volume, an adversary constructs a small number of inputs each of which traverses the most expensive available path. Applied to a tiered retrieval pipeline, the candidates are queries that reach the deepest fallback tier, queries that maximise retrieved context, prompts that induce maximum output length, and concurrent submission of the above. Only the first is strictly an algorithmic-complexity effect; the remainder are better described as application-layer cost amplification.</p>
+  <div class="note warn"><b>Against a metered API this becomes a financial attack.</b> Where inference is billed per token, these techniques need not interrupt service to cause loss &mdash; the cost is borne through the invoice. This is why the corresponding OWASP category was broadened from denial of service to <em>unbounded consumption</em>.</div>
+
+  <h4 class="subhead">Baselines as a detection prerequisite</h4>
+  <p>Anomaly detection requires a prior characterisation of normal behaviour. The latency distribution, CPU timeline, and memory curve produced across the project's query set constitute exactly that baseline; the difference is one of purpose rather than of data. A p99 of 17.35 seconds implies a defensible alerting threshold for requests sustaining materially longer durations.</p>
+  <p>The 500ms sampling interval is particularly relevant. Most instrumentation records only total elapsed time; a resource timeline records how consumption evolves during processing. That granularity is what permits distinguishing a legitimately complex query from probing behaviour.</p>
+
+  <h4 class="subhead">A less obvious consequence: timing side channels</h4>
+  <p>Where response time varies with data content, timing alone leaks information. If queries concerning rare conditions consistently reach a deeper fallback tier and take measurably longer, an observer can infer query category without seeing either the query or the response. In a clinical context this is a privacy exposure; in a financial context it could reveal transaction type or account state. Per-stage timing instrumentation is both the mechanism that creates this exposure and the instrument required to measure it.</p>
+
+  <div class="note stop"><b>What the project did not do &mdash; stated explicitly.</b> All queries used were benign and representative, selected to characterise a realistic workload. No worst-case inputs were constructed, no concurrency stress testing was performed, and no cost amplification ratio was measured. The supportable claim is that <b>the measurement foundation for such analysis was established</b>, not that denial-of-service analysis was conducted.</div>
+
+  <div class="note stop" style="margin-top:16px;"><b>Scope of testing.</b> All adversarial testing associated with this work is conducted exclusively on <b style="color:#fff">self-owned hardware running self-authored code</b>: a local ARM platform, local inference bound to the loopback interface, and public reference material with synthetic records. It involves no institutional or shared computing resources, no hosted third-party API as an adversarial target, no system owned by another party, and no real personal information.<br>
+  <span style="color:var(--ink-dim)">Performance measurement and adversarial testing are distinct activities: the former characterises a normal workload as part of coursework, while only the latter requires an explicit ownership boundary. All forward-looking testing in this plan falls within a self-owned environment. See the integrated plan for the full test-execution safety methodology.</span></div>
+  </div>
+</section>
+<style>
+.layers{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+.layer{display:grid;grid-template-columns:56px 1fr;border-bottom:1px solid var(--line);}
+.layer:last-child{border-bottom:none;}
+.layer-n{background:var(--panel-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--ink-dim);border-right:1px solid var(--line);}
+.layer-b{padding:13px 16px;background:var(--panel);}
+.layer-b .t{color:#fff;font-weight:600;font-size:14px;}
+.layer-b .d{color:var(--ink-dim);font-size:13px;margin-top:3px;}
+.layer-b .atk{color:var(--danger);font-family:var(--mono);font-size:11.5px;margin-top:5px;}
+.vuln-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+@media(max-width:660px){.vuln-grid{grid-template-columns:1fr;}}
+.v{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px 17px;}
+.v .h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;}
+.v .id{font-family:var(--mono);font-size:11px;color:var(--danger);}
+.v .n{color:#fff;font-weight:600;font-size:14.5px;}
+.v .d{font-size:13px;color:#c4cee0;margin-bottom:6px;}
+.v .ex{font-size:12.5px;color:var(--ink-dim);border-top:1px dashed var(--line);padding-top:6px;}
+.v .ex b{color:var(--signal);font-weight:500;}
+</style>
+
+<section id="net">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Networking</h2></div>
+  <p>Most compromises occur between machines rather than within application code, which makes network fundamentals a prerequisite rather than an optional supplement. A layered approach is the most efficient route, since each layer carries a characteristic set of attacks.</p>
+
+  <div class="layers">
+    <div class="layer"><div class="layer-n">L2</div><div class="layer-b">
+      <div class="t">Data link &mdash; Ethernet, ARP, MAC</div>
+      <div class="d">Addressing within a local segment. The layer at which switching and VLAN isolation operate.</div>
+      <div class="atk">ARP spoofing &middot; MAC flooding &middot; VLAN hopping</div>
+    </div></div>
+    <div class="layer"><div class="layer-n">L3</div><div class="layer-b">
+      <div class="t">Network &mdash; IP, ICMP, routing</div>
+      <div class="d">Delivery across segments. Subnetting, NAT, and firewall rules apply here.</div>
+      <div class="atk">IP spoofing &middot; BGP route hijacking</div>
+    </div></div>
+    <div class="layer"><div class="layer-n">L4</div><div class="layer-b">
+      <div class="t">Transport &mdash; TCP, UDP</div>
+      <div class="d">Connection establishment and port addressing. Determines which services are reachable.</div>
+      <div class="atk">SYN flood &middot; port scanning &middot; session hijacking</div>
+    </div></div>
+    <div class="layer"><div class="layer-n">L7</div><div class="layer-b">
+      <div class="t">Application &mdash; HTTP(S), DNS, TLS</div>
+      <div class="d">The most consequential layer for this work: TLS handshake, certificate chains, name resolution, headers and cookies.</div>
+      <div class="atk">Interception &middot; DNS cache poisoning &middot; certificate mis-issuance &middot; application-layer denial of service</div>
+    </div></div>
+  </div>
+
+  <h4 class="subhead">Priority topics</h4>
+  <p style="font-size:14.5px;">
+    <b style="color:#fff">TLS handshake end to end</b> &mdash; from ClientHello to session key establishment, and how asymmetric and symmetric primitives divide the work (see §04).<br>
+    <b style="color:#fff">DNS and DNSSEC</b> &mdash; resolution hierarchy, cache poisoning mechanics, and why resolution is the natural starting point for reconnaissance. Covered in depth in the <a href="./dns_and_security.html">DNS reference</a>.<br>
+    <b style="color:#fff">Firewalls and segmentation</b> &mdash; perimeter versus micro-segmentation, and why implicit trust in an internal network is an obsolete assumption.<br>
+    <b style="color:#fff">Zero trust architecture</b> &mdash; continuous verification; the prevailing model in financial and healthcare environments.<br>
+    <b style="color:#fff">Mutual TLS and API gateways</b> &mdash; how services authenticate to one another, not merely how users authenticate to services.<br>
+    <b style="color:#fff">Packet capture</b> &mdash; observing a real TLS handshake directly is materially more informative than reading about one.
+  </p>
+</section>
+
+<section id="vuln">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Vulnerability classes</h2></div>
+  <p>Organised around the OWASP web application categories, with cross-sector examples. The threat model is consistent across domains: valuable data plus a reachable interface produces an attack surface.</p>
+
+  <div class="vuln-grid">
+    <div class="v"><div class="h"><span class="id">A01</span><span class="n">Broken access control</span></div>
+      <div class="d">Users reach resources outside their entitlement. Consistently the highest-ranked category.</div>
+      <div class="ex"><b>Example:</b> altering an identifier in an API request to retrieve another party's records.</div></div>
+    <div class="v"><div class="h"><span class="id">A02</span><span class="n">Cryptographic failures</span></div>
+      <div class="d">Sensitive data left unencrypted, weak algorithms selected, or keys mismanaged.</div>
+      <div class="ex"><b>Example:</b> unencrypted database backups; credentials committed to a public repository.</div></div>
+    <div class="v"><div class="h"><span class="id">A03</span><span class="n">Injection</span></div>
+      <div class="d">User-supplied input interpreted as instruction.</div>
+      <div class="ex"><b>Structural note:</b> shares its root cause with prompt injection &mdash; instruction and data sharing one channel.</div></div>
+    <div class="v"><div class="h"><span class="id">A04</span><span class="n">Insecure design</span></div>
+      <div class="d">Architectural deficiencies that clean implementation cannot remedy.</div>
+      <div class="ex"><b>Example:</b> absence of transaction velocity limits, enabling automated card testing.</div></div>
+    <div class="v"><div class="h"><span class="id">A05</span><span class="n">Security misconfiguration</span></div>
+      <div class="d">Default credentials, unnecessary exposed ports, overly permissive cloud policies.</div>
+      <div class="ex"><b>Example:</b> an inference server bound to all interfaces rather than loopback; a publicly readable storage bucket.</div></div>
+    <div class="v"><div class="h"><span class="id">A07</span><span class="n">Authentication failures</span></div>
+      <div class="d">Weak credentials, poor session management, absent multi-factor authentication.</div>
+      <div class="ex"><b>Example:</b> credential stuffing leading to account takeover &mdash; a dominant loss vector in payments.</div></div>
+    <div class="v"><div class="h"><span class="id">A08</span><span class="n">Software and data integrity failures</span></div>
+      <div class="d">Trust extended to unverified dependencies or updates.</div>
+      <div class="ex"><b>Example:</b> compromised package repositories; in AI systems, model weights and unsafe deserialisation.</div></div>
+    <div class="v"><div class="h"><span class="id">A09</span><span class="n">Logging and monitoring failures</span></div>
+      <div class="d">Compromise occurs without detection. Mean time to discovery is frequently measured in months.</div>
+      <div class="ex"><b>Relevant capability:</b> resource telemetry and percentile analysis are directly applicable here.</div></div>
+  </div>
+
+  <h4 class="subhead">Categories outside the web application model</h4>
+  <p style="font-size:14.5px;">
+    <b style="color:#fff">Social engineering and phishing</b> &mdash; statistically the most common initial access vector; technical controls do not address it.<br>
+    <b style="color:#fff">Ransomware</b> &mdash; the principal operational risk for hospitals and financial institutions, now typically combining encryption with exfiltration-based extortion.<br>
+    <b style="color:#fff">Insider misuse</b> &mdash; a leading source of confidential data loss; addressed through least privilege and audit trails rather than perimeter controls.<br>
+    <b style="color:#fff">Side channels</b> &mdash; inference of secrets from timing, power consumption, or cache behaviour. Directly relevant to profiling work, and a significant implementation risk in post-quantum deployments (§05).<br>
+    <b style="color:#fff">Harvest now, decrypt later</b> &mdash; interception and storage of encrypted traffic today for decryption once capability exists. The central motivation for §05.
+  </p>
+</section>
+<style>
+.crypto-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+@media(max-width:660px){.crypto-grid{grid-template-columns:1fr;}}
+.cbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px 19px;}
+.cbox h3{font-size:15px;margin-bottom:8px;}
+.cbox p{font-size:13.5px;margin-bottom:8px;}
+.cbox .algo{font-family:var(--mono);font-size:12px;color:var(--signal);background:var(--panel-2);padding:6px 10px;border-radius:5px;display:block;}
+.goal{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;}
+.goal:last-child{border-bottom:none;}
+.goal .g{font-family:var(--mono);font-size:12px;color:var(--quantum);padding-top:3px;}
+.flow{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-top:16px;font-size:13.5px;}
+.flow ol{margin:0;padding-left:20px;color:#c4cee0;}
+.flow li{margin-bottom:7px;}
+.std{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:14px;}
+.std:last-child{border-bottom:none;}
+.std .f{font-family:var(--mono);font-size:12px;color:var(--quantum);}
+.tl{margin-top:18px;border-left:2px solid var(--quantum);padding-left:18px;}
+.tl-item{margin-bottom:14px;position:relative;}
+.tl-item::before{content:"";position:absolute;left:-24px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--quantum);}
+.tl-item .y{font-family:var(--mono);font-size:12px;color:var(--quantum);}
+.tl-item .t{font-size:14px;color:#c4cee0;margin-top:2px;}
+.qbox{background:linear-gradient(135deg,rgba(196,181,253,.09),rgba(94,234,212,.04));border:1px solid rgba(196,181,253,.35);border-radius:11px;padding:20px 22px;margin-top:16px;}
+.qbox h3{color:var(--quantum);font-size:15px;}
+</style>
+
+<section id="crypto">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Cryptography</h2></div>
+  <p>The productive framing is not which algorithms exist but which security objective each addresses. Four objectives map to four categories of primitive, and conflating them is the most common source of error.</p>
+
+  <div style="margin-top:16px;">
+    <div class="goal"><span class="g">Confidentiality</span><div>Content is unreadable to others &rarr; <b style="color:#fff">encryption</b>, symmetric or asymmetric</div></div>
+    <div class="goal"><span class="g">Integrity</span><div>Content has not been altered &rarr; <b style="color:#fff">hash functions</b></div></div>
+    <div class="goal"><span class="g">Authentication</span><div>The sender is who they claim &rarr; <b style="color:#fff">MAC / HMAC</b> with a shared key</div></div>
+    <div class="goal"><span class="g">Non-repudiation</span><div>The sender cannot later deny it &rarr; <b style="color:#fff">digital signatures</b>, private key signs, public key verifies</div></div>
+  </div>
+
+  <div class="crypto-grid" style="margin-top:22px;">
+    <div class="cbox">
+      <h3>Symmetric encryption</h3>
+      <p>One key encrypts and decrypts. <b style="color:#fff">Fast</b>, suited to bulk data. The unsolved element is key distribution.</p>
+      <span class="algo">AES-256-GCM &middot; ChaCha20-Poly1305</span>
+    </div>
+    <div class="cbox">
+      <h3>Asymmetric encryption</h3>
+      <p>Public key encrypts, private key decrypts &mdash; or private signs, public verifies. <b style="color:#fff">Slow</b>, but solves key distribution.</p>
+      <span class="algo">RSA &middot; ECDSA &middot; ECDH &middot; EdDSA</span>
+    </div>
+    <div class="cbox">
+      <h3>Hash functions</h3>
+      <p>One-way, fixed-length, avalanche effect. <b style="color:#fff">Not encryption</b> &mdash; irreversible and keyless. Used for integrity verification and fingerprinting.</p>
+      <span class="algo">SHA-256 &middot; SHA-3 &middot; BLAKE3</span>
+    </div>
+    <div class="cbox">
+      <h3>Password hashing</h3>
+      <p>Deliberately <b style="color:#fff">slow and memory-hard</b>, salted against precomputation. <b style="color:var(--danger)">General-purpose hashes are unsuitable for password storage.</b></p>
+      <span class="algo">Argon2id &middot; bcrypt &middot; scrypt</span>
+    </div>
+  </div>
+
+  <h4 class="subhead">Synthesis: how the TLS handshake combines them</h4>
+  <div class="flow">
+    <ol>
+      <li><b style="color:#fff">Certificate validation</b> &mdash; the server presents a certificate; a <b>digital signature</b> and the PKI chain establish that it controls the claimed name.</li>
+      <li><b style="color:#fff">Key agreement</b> &mdash; both parties derive a shared secret using an <b>asymmetric</b> exchange, which an observer recording the entire session cannot reconstruct.</li>
+      <li><b style="color:#fff">Bulk transfer</b> &mdash; that shared secret keys a <b>symmetric</b> cipher, providing throughput alongside confidentiality.</li>
+      <li><b style="color:#fff">Integrity protection</b> &mdash; the AEAD construction supplies authentication together with encryption, preventing undetected modification.</li>
+    </ol>
+    <p style="margin:10px 0 0;color:var(--ink-dim);font-size:13px;">The division is worth retaining: <b style="color:#fff">asymmetric primitives establish trust and exchange keys; symmetric primitives move data</b>. The quantum threat in §05 falls on steps 1 and 2.</p>
+  </div>
+
+  <div class="note" style="margin-top:16px;"><b>An additional layer in payment systems.</b> Card transactions add <b>tokenisation</b> &mdash; substituting a scoped surrogate value for the primary account number so that interception yields little &mdash; and <b>hardware security modules</b>, in which keys never leave tamper-resistant hardware. Both are worth understanding independently of the primitives above.</div>
+</section>
+<section id="quantum">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Post-quantum transition</h2></div>
+  <p>The threat is specific rather than general: a cryptographically relevant quantum computer would break the <b style="color:#fff">asymmetric</b> primitives &mdash; the half of §04 responsible for establishing trust and exchanging keys. Symmetric encryption and hashing are affected far less severely and are addressed largely by increasing key sizes. RSA, ECDSA, and ECDH are broken fundamentally.</p>
+
+  <div class="note q"><b>Harvest now, decrypt later.</b> Encrypted traffic can be intercepted and stored today for decryption once the capability exists. Data transmitted now but requiring long-term confidentiality &mdash; financial records, clinical records, contractual material &mdash; is therefore already exposed. This is the reason migration planning does not wait for the capability to arrive.</div>
+
+  <h4 class="subhead">Standards finalised August 2024</h4>
+  <div>
+    <div class="std"><span class="f">FIPS 203</span><div><b style="color:#fff">ML-KEM</b> (derived from Kyber) &mdash; key encapsulation, replacing RSA and ECDH key exchange</div></div>
+    <div class="std"><span class="f">FIPS 204</span><div><b style="color:#fff">ML-DSA</b> (derived from Dilithium) &mdash; digital signatures, replacing ECDSA and RSA signatures</div></div>
+    <div class="std"><span class="f">FIPS 205</span><div><b style="color:#fff">SLH-DSA</b> (derived from SPHINCS+) &mdash; hash-based signature scheme held in reserve, resting on more conservative assumptions than lattice constructions</div></div>
+  </div>
+
+  <h4 class="subhead">Transition timeline</h4>
+  <div class="tl">
+    <div class="tl-item"><div class="y">2027-01-01</div><div class="t">CNSA 2.0 requires new acquisitions for US national security systems to support quantum-resistant algorithms</div></div>
+    <div class="tl-item"><div class="y">2030</div><div class="t">Per NIST IR 8547, RSA-2048 and ECC-256 enter deprecated status; firmware and software signing expected to have moved to quantum-resistant signatures</div></div>
+    <div class="tl-item"><div class="y">2033</div><div class="t">Quantum-resistant encryption expected to be the standard across web, cloud, and operating system stacks</div></div>
+    <div class="tl-item"><div class="y">2035</div><div class="t">Quantum-vulnerable algorithms disallowed</div></div>
+  </div>
+  <p style="font-size:13px;color:var(--ink-dim);margin-top:12px;">Estimates for the arrival of a cryptographically relevant quantum computer range from the early 2030s to the mid 2040s depending on assumptions about hardware, error correction, and algorithmic efficiency. No major institution has publicly adopted a wait-and-see position, because the migration itself requires the better part of a decade.</p>
+
+  <div class="qbox">
+    <h3>Why payment systems are a harder case than general IT</h3>
+    <p style="font-size:14px;">Migration in card payments spans several layers simultaneously: the chip embedded in a contactless card, the hardware security modules in bank data centres, the message formats connecting global systems, and the settlement infrastructure operated by central banks. A change at any one layer constrains the others.</p>
+    <p style="font-size:14px;">The financial sector's own information sharing body has stated that it is not currently known whether the EMV card payment standard can accommodate quantum-safe certificates &mdash; an acknowledgement from within the industry that the prevailing card standard may not be straightforwardly upgradeable.</p>
+    <p style="font-size:14px;margin-bottom:0;"><b style="color:#fff">The constraint is physical.</b> Card chips have severely limited memory and compute headroom, while post-quantum keys and signatures are substantially larger than their elliptic-curve equivalents. Progress is accordingly happening at the silicon level: smart card chips fabricated on smaller process nodes specifically to provide the additional memory and compute margin that post-quantum algorithms require, with production targeted for 2026, and post-quantum operation already demonstrated on commercially available contactless chips.</p>
+  </div>
+
+  <h4 class="subhead">Coordination in progress</h4>
+  <p style="font-size:14.5px;">A European law enforcement initiative convenes a quantum-safe financial forum bringing together more than thirty-five institutions to coordinate the transition. The Bank for International Settlements demonstrated quantum-safe communication between two national central banks in 2023, transmitting simulated payment messages over a quantum-resistant channel. A European Union roadmap for post-quantum migration is expected in 2026.</p>
+
+  <div class="note q"><b>Open questions worth pursuing.</b> Which post-quantum parameter set best balances authorisation latency against security margin under card chip resource constraints? Are hybrid schemes &mdash; running classical and post-quantum algorithms in parallel &mdash; viable within a transaction latency budget? What is the <b>side-channel</b> exposure of post-quantum implementations, given published attacks against lattice-based signature schemes? And how should systems be designed for <b>cryptographic agility</b>, so that algorithms can be replaced without rebuilding the system around them?</p></div>
+
+  <div class="note warn" style="margin-top:14px;"><b>Relationship to the current research.</b> Post-quantum migration is recorded here as an area of interest rather than as work in progress. It is explicitly outside the scope of the applied research in the <a href="./index.html">integrated plan</a>, which is confined to two attack families against a self-owned retrieval system. Listing it as a future direction is accurate; presenting it as active work would not be.</div>
+</section>
+<style>
+.ai-map{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+@media(max-width:660px){.ai-map{grid-template-columns:1fr;}}
+.ai-c{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px 17px;}
+.ai-c .n{color:#fff;font-weight:600;font-size:14.5px;margin-bottom:5px;}
+.ai-c .d{font-size:13px;color:#c4cee0;}
+.ai-c .biz{font-size:12.5px;color:var(--ink-dim);margin-top:7px;border-top:1px dashed var(--line);padding-top:6px;}
+.ai-c .biz b{color:var(--amber);font-weight:500;}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line);}
+.step:last-child{border-bottom:none;}
+.step .k{font-family:var(--mono);font-size:13px;color:var(--quantum);padding-top:2px;}
+.step .b .t{color:#fff;font-weight:600;font-size:15px;}
+.step .b .w{font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:3px 0 6px;}
+.step .b .d{font-size:14px;color:#c4cee0;}
+</style>
+
+<section id="ai">
+  <div class="sec-head"><span class="sec-num">06</span><h2>AI attack surfaces</h2></div>
+  <p>The framing from §03 applies directly: <b style="color:#fff">prompt injection is structurally an injection attack</b>, arising from instruction and data sharing a single channel. The difference is that SQL injection has a complete remedy in parameterised queries, whereas language models have no equivalent, because natural language provides no clean separation between the two. This remains an open problem rather than a solved engineering task.</p>
+
+  <div class="ai-map">
+    <div class="ai-c"><div class="n">Direct prompt injection</div>
+      <div class="d">The user supplies instructions intended to override the operator's constraints.</div>
+      <div class="biz"><b>Cross-sector:</b> inducing a support assistant to disclose internal policy or approval thresholds.</div></div>
+    <div class="ai-c"><div class="n">Indirect prompt injection</div>
+      <div class="d">Instructions embedded in content the model later ingests &mdash; documents, web pages, tool output. <b style="color:var(--danger)">The most serious variant for retrieval systems and agents.</b></div>
+      <div class="biz"><b>Cross-sector:</b> instructions concealed in a submitted document or a free-text record field.</div></div>
+    <div class="ai-c"><div class="n">Retrieval corpus poisoning</div>
+      <div class="d">Contamination of the indexed corpus so the model retrieves attacker-controlled content as fact.</div>
+      <div class="biz"><b>Surface:</b> the vector index and embedding layer described in §01.</div></div>
+    <div class="ai-c"><div class="n">Excessive agency</div>
+      <div class="d">Tools and permissions granted beyond what the task requires, converting a successful injection into a consequential action.</div>
+      <div class="biz"><b>Highest risk:</b> any agent able to initiate an irreversible operation autonomously.</div></div>
+    <div class="ai-c"><div class="n">Unbounded consumption</div>
+      <div class="d">High-cost queries causing service degradation or, on metered infrastructure, direct financial loss.</div>
+      <div class="biz"><b>Detection basis:</b> the tail latency instrumentation described in §01.</div></div>
+    <div class="ai-c"><div class="n">Model supply chain</div>
+      <div class="d">Trust placed in model weights, dependencies, and serialisation formats.</div>
+      <div class="biz"><b>Structural note:</b> identical in kind to §03 A08, differing only in carrier.</div></div>
+  </div>
+
+  <h4 class="subhead">Defensive posture</h4>
+  <p style="font-size:14.5px;">No single filter addresses prompt injection. What is effective in practice is <b style="color:#fff">architectural containment</b> rather than detection:</p>
+  <p style="font-size:14.5px;">
+    <b style="color:#fff">1.</b> Avoid combining private data access, exposure to untrusted content, and an outbound channel in a single agent.<br>
+    <b style="color:#fff">2.</b> Design tools for least privilege &mdash; every callable capability is attack surface; prefer read-only.<br>
+    <b style="color:#fff">3.</b> Require human confirmation for consequential operations.<br>
+    <b style="color:#fff">4.</b> Treat model output as untrusted input to any downstream system, applying the same output-encoding discipline as §03 A03.<br>
+    <b style="color:#fff">5.</b> Constrain input scope &mdash; noting that scope validation must be tested adversarially before it can be claimed as a control.<br>
+    <b style="color:#fff">6.</b> Instrument query patterns, latency, and cost; anomalous peaks are the detection signal.
+  </p>
+</section>
+
+<section id="sequence">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Study sequence</h2></div>
+  <p>Existing grounding in operating systems, web development, retrieval and information retrieval, and generative AI already covers the application and systems layers. The outstanding gaps are the <b style="color:#fff">network layer</b> and <b style="color:#fff">cryptography</b>. Completing those two produces a coherent foundation, and the ordering below reflects that.</p>
+
+  <div style="margin-top:8px;">
+    <div class="step"><span class="k">01</span><div class="b">
+      <div class="t">Networking fundamentals</div><div class="w">4&ndash;6 weeks &middot; ~4&ndash;5 hrs/week</div>
+      <div class="d">Layered model, TCP/IP, DNS, TLS handshake, firewalls and segmentation. Practical component: capture and interpret a complete TLS handshake.</div>
+    </div></div>
+    <div class="step"><span class="k">02</span><div class="b">
+      <div class="t">Cryptography concepts</div><div class="w">3&ndash;4 weeks &middot; ~4 hrs/week</div>
+      <div class="d">The four objectives and their corresponding primitives; symmetric, asymmetric, hashing, signatures, PKI. The goal is working intuition rather than mathematical depth.</div>
+    </div></div>
+    <div class="step"><span class="k">03</span><div class="b">
+      <div class="t">Applied vulnerability practice</div><div class="w">4&ndash;6 weeks &middot; ~4 hrs/week</div>
+      <div class="d">Work through the OWASP categories in a structured lab environment, then the corresponding LLM attack material, which connects directly to existing AI expertise.</div>
+    </div></div>
+    <div class="step"><span class="k">04</span><div class="b">
+      <div class="t">Consolidation</div><div class="w">6&ndash;8 weeks</div>
+      <div class="d">Foundational certification taken after the preceding steps, at which point most content is already familiar and the remaining work is governance and operations vocabulary. See the <a href="./learning_map.html">certification roadmap</a>.</div>
+    </div></div>
+    <div class="step"><span class="k">05</span><div class="b">
+      <div class="t">Applied research</div><div class="w">ongoing</div>
+      <div class="d">Execution of the two-attack-family assessment described in the <a href="./index.html">integrated plan</a>, closing the adversarial testing gap identified in §01.</div>
+    </div></div>
+  </div>
+
+  <div class="note" style="margin-top:20px;"><b>The rationale for this ordering.</b> The prior profiling work demonstrates capability in measurement, quantification, and bottleneck identification &mdash; which is comparatively scarce in security practice, where the more common profile is familiarity with attacks without the instrumentation skills to characterise them. Adding networking and cryptography produces a combination oriented toward problems where both are required: evaluating latency cost in cryptographic migration, and detecting resource exhaustion in AI systems.</div>
+</section>
+
+<footer>
+  <p>Compiled August 2026. Post-quantum standards, deprecation timelines, and regulatory schedules are subject to revision; NIST IR 8547 was issued as an initial public draft and its final content may differ. Estimates for quantum capability vary widely across sources. Verify against primary documents before relying on any figure.</p>
+  <p>Companion documents: <a href="./index.html">index.html</a> (integrated research plan) &middot; <a href="./dns_and_security.html">dns_and_security.html</a> (DNS deep dive) &middot; <a href="./learning_map.html">learning_map.html</a> (certification roadmap)</p>
+</footer>
+
+</div>
+</body>
+</html>
